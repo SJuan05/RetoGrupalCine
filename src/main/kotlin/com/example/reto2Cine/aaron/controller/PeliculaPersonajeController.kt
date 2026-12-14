@@ -27,7 +27,7 @@ class PeliculaPersonajeController(
     @GetMapping
     fun listar(model: Model): String {
         model.addAttribute("relaciones", service.listarTodas())
-        return "peliculasPersonajes"
+        return "aaron/peliculasPersonajes"
     }
 
     @GetMapping("/nueva")
@@ -36,7 +36,7 @@ class PeliculaPersonajeController(
         model.addAttribute("peliculas", peliculaService.listarTodas())
         model.addAttribute("personajes", service.listarPersonajesSelect())
         model.addAttribute("esEdicion", false)
-        return "formPeliculaPersonaje"
+        return "aaron/formPeliculaPersonaje"
     }
 
     @GetMapping("/editar/{peliculaId}/{personajeId}")
@@ -47,13 +47,13 @@ class PeliculaPersonajeController(
     ): String {
         val rel = service.buscarPorId(peliculaId, personajeId) ?: run {
             model.addAttribute("mensajeError", "Relación Película-Personaje no encontrada.")
-            return "errorPelicula"
+            return "aaron/errorPelicula"
         }
         model.addAttribute("relacion", rel)
         model.addAttribute("peliculas", peliculaService.listarTodas())
         model.addAttribute("personajes", service.listarPersonajesSelect())
         model.addAttribute("esEdicion", true)
-        return "formPeliculaPersonaje"
+        return "aaron/formPeliculaPersonaje"
     }
 
     @PostMapping("/guardar")

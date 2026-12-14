@@ -22,35 +22,35 @@ class GeneroController(private val service: GeneroService) {
     @GetMapping
     fun listar(model: Model): String {
         model.addAttribute("generos", service.listarTodos())
-        return "generos"
+        return "aaron/generos"
     }
 
     @GetMapping("/{id}")
     fun detalle(@PathVariable id: Int, model: Model): String {
         val genero = service.buscarPorId(id) ?: run {
             model.addAttribute("mensajeError", "No existe el género con ID $id.")
-            return "errorPelicula"
+            return "aaron/errorPelicula"
         }
         model.addAttribute("genero", genero)
-        return "detalleGenero"
+        return "aaron/detalleGenero"
     }
 
     @GetMapping("/nuevo")
     fun nuevo(model: Model): String {
         model.addAttribute("genero", Genero())
         model.addAttribute("esEdicion", false)
-        return "formGenero"
+        return "aaron/formGenero"
     }
 
     @GetMapping("/editar/{id}")
     fun editar(@PathVariable id: Int, model: Model): String {
         val genero = service.buscarPorId(id) ?: run {
             model.addAttribute("mensajeError", "No existe el género con ID $id.")
-            return "errorPelicula"
+            return "aaron/errorPelicula"
         }
         model.addAttribute("genero", genero)
         model.addAttribute("esEdicion", true)
-        return "formGenero"
+        return "aaron/formGenero"
     }
 
     @PostMapping("/guardar")

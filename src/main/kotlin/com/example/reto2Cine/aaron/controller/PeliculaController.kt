@@ -34,7 +34,7 @@ class PeliculaController(
         model.addAttribute("totalGeneros", generoService.listarTodos().size)
         model.addAttribute("totalPeliculasGeneros", peliculaGeneroService.listarTodas().size)
         model.addAttribute("totalPeliculasPersonajes", peliculaPersonajeService.listarTodas().size)
-        return "panelAaron"
+        return "aaron/panelAaron"
     }
 
     @GetMapping("/aaron/informe-pdf")
@@ -47,35 +47,35 @@ class PeliculaController(
     @GetMapping("/aaron/peliculas")
     fun listar(model: Model): String {
         model.addAttribute("peliculas", service.listarTodas())
-        return "peliculas"
+        return "aaron/peliculas"
     }
 
     @GetMapping("/aaron/peliculas/{id}")
     fun detalle(@PathVariable id: Int, model: Model): String {
         val pelicula = service.buscarPorId(id) ?: run {
             model.addAttribute("mensajeError", "No existe la película con ID $id.")
-            return "errorPelicula"
+            return "aaron/errorPelicula"
         }
         model.addAttribute("pelicula", pelicula)
-        return "detallePelicula"
+        return "aaron/detallePelicula"
     }
 
     @GetMapping("/aaron/peliculas/nueva")
     fun nueva(model: Model): String {
         model.addAttribute("pelicula", Pelicula())
         model.addAttribute("esEdicion", false)
-        return "formPelicula"
+        return "aaron/formPelicula"
     }
 
     @GetMapping("/aaron/peliculas/editar/{id}")
     fun editar(@PathVariable id: Int, model: Model): String {
         val pelicula = service.buscarPorId(id) ?: run {
             model.addAttribute("mensajeError", "No existe la película con ID $id.")
-            return "errorPelicula"
+            return "aaron/errorPelicula"
         }
         model.addAttribute("pelicula", pelicula)
         model.addAttribute("esEdicion", true)
-        return "formPelicula"
+        return "aaron/formPelicula"
     }
 
     @PostMapping("/aaron/peliculas/guardar")

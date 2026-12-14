@@ -17,24 +17,24 @@ class ActorController (private val actorService: ActorService){
     @GetMapping("/actores")
     fun listarActores(model: Model): String {
         model.addAttribute("actores", actorService.listar())
-        return "actores"
+        return "manel/actores"
     }
 
 // 2. DETALLE
     @GetMapping("/actor/{id_actor}")
     fun verActor(@PathVariable id_actor: Int, model: Model): String {
-        val actor = actorService.buscar(id_actor) ?: return "errorActor"
+        val actor = actorService.buscar(id_actor) ?: return "manel/errorActor"
         model.addAttribute("actor", actor)
-        return "detalleActor"
+        return "manel/detalleActor"
     }
 
 // 3. FORMULARIO NUEVO ACTOR (pasa un objeto vacío con ID 0)
     @GetMapping("/actores/nuevo")
     fun nuevoActor(model: Model): String {
-        val actorVacio = Actor(0, "", "", 0, "")
+        val actorVacio = Actor(0, "", "", 0, "", 0.0)
         model.addAttribute("actor", actorVacio)
         model.addAttribute("titulo", "Nuevo Actor")
-        return "formActor"
+        return "manel/formActor"
     }
 
 // 4. FORMULARIO EDITAR ACTOR (pasa el objeto existente)
@@ -43,7 +43,7 @@ class ActorController (private val actorService: ActorService){
         val actor = actorService.buscar(id_actor) ?: return "redirect:/actores"
         model.addAttribute("actor", actor)
         model.addAttribute("titulo", "Editar Actor")
-        return "formActor"
+        return "manel/formActor"
     }
 
 // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)

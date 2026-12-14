@@ -54,7 +54,8 @@ class ActorRepository {
                     nombre = campos[1],
                     nacionalidad = campos[2],
                     edad = campos[3].toIntOrNull() ?: 0,
-                    foto = campos[4]
+                    foto = campos[4],
+                    cache = campos.getOrNull(5)?.toDoubleOrNull() ?: 0.0
                 )
                 lista.add(actor)
             }

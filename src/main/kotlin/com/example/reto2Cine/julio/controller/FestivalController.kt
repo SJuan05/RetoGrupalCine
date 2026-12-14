@@ -18,15 +18,15 @@ class FestivalController(private val festivalService: FestivalService) {
     @GetMapping("/festivales")
     fun listarFestivales(model: Model): String {
         model.addAttribute("festivales", festivalService.listar())
-        return "festivales"
+        return "julio/festivales"
     }
 
     //DETALLE
     @GetMapping("/festival/{id}")
     fun verFestival(@PathVariable id: Int, model: Model): String {
-        val festival = festivalService.buscar(id) ?: return "errorFestival"
+        val festival = festivalService.buscar(id) ?: return "julio/errorFestival"
         model.addAttribute("festival", festival)
-        return "detalleFestival"
+        return "julio/detalleFestival"
     }
 
     //FORMULARIO NUEVO FESTIVAL
@@ -34,7 +34,7 @@ class FestivalController(private val festivalService: FestivalService) {
     fun nuevoFestival(model: Model): String {
         model.addAttribute("festival", Festival())
         model.addAttribute("titulo", "Nuevo Festival")
-        return "formFestival"
+        return "julio/formFestival"
     }
 
     //FORMULARIO EDITAR FESTIVAL
@@ -43,7 +43,7 @@ class FestivalController(private val festivalService: FestivalService) {
         val festival = festivalService.buscar(id) ?: return "redirect:/festivales"
         model.addAttribute("festival", festival)
         model.addAttribute("titulo", "Editar Festival")
-        return "formFestival"
+        return "julio/formFestival"
     }
 
     //GUARDADO (Crear o Editar con patrón PRG)
