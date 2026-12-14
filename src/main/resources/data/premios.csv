@@ -1,0 +1,6 @@
+id;nombre;categoria;dotacion;organizador;foto
+1;Palma de Oro;Mejor Película;50000.0;Jurado Oficial de Cannes;palma_oro.jpg
+2;León de Oro;Mejor Película;45000.0;Biennale di Venezia;leon_oro.jpg
+3;Concha de Oro;Mejor Película;40000.0;Festival de San Sebastián;concha_oro.jpg
+4;Oso de Oro;Mejor Película;42000.0;Internationale Filmfestspiele Berlin;oso_oro.jpg
+5;Premio Méliès de Oro;Mejor Película Fantástica;30000.0;Federación Europea de Festivales;melies_oro.jpg

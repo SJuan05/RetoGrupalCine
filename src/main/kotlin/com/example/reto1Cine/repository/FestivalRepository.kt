@@ -2,70 +2,107 @@ package com.example.reto1Cine.repository
 
 import com.example.reto1Cine.model.Festival
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
-import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
+import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
-import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * @author [Julio Peris Mazuecos]
- * Entidad: Festivales
+ * @author Julio Peris Mazuecos
+ * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
  */
 @Repository
-class FestivalRepository {
+class FestivalRepository(private val jdbcClient: JdbcClient) {
 
-    private val rutaAcceso: Path = Path.of("src/main/resources/data/festivales.csv")
-    private val festivales = mutableListOf<Festival>()
+    private val rutaCsv: Path = Path.of("src/main/resources/data/festivales.csv")
 
-    init {
-        if (Files.exists(rutaAcceso)) {
-            val archivo: File = rutaAcceso.toFile()
-            val filas = csvReader { delimiter = ';' }.readAllWithHeader(archivo)
-            filas.forEach { fila ->
-                festivales.add(
-                    Festival(
-                        id = fila["id"]?.toInt() ?: 0,
-                        nombre = fila["nombre"] ?: "",
-                        ciudad = fila["ciudad"] ?: "",
-                        mes = fila["mes"] ?: "",
-                        edicion = fila["edicion"]?.toInt() ?: 0,
-                        cartel = fila["cartel"] ?: ""
-                    )
-                )
-            }
+    //Listar todos los festivales
+    fun leerFestivales(): MutableList<Festival> {
+        val sql = "SELECT id, nombre, ciudad, mes, edicion, cartel, foto, dotacion_acumulada FROM festivales ORDER BY id ASC"
+        return jdbcClient.sql(sql)
+            .query(Festival::class.java)
+            .list()
+            .filterNotNull()
+            .toMutableList()
+    }
+
+    //Buscar por ID usando parámetros nombrados (:id)
+    fun buscarPorID(id: Int): Festival? {
+        val sql = "SELECT id, nombre, ciudad, mes, edicion, cartel, foto, dotacion_acumulada FROM festivales WHERE id = :id"
+        return jdbcClient.sql(sql)
+            .param("id", id)
+            .query(Festival::class.java)
+            .optional()
+            .orElse(null)
+    }
+
+    //Crear un festival nuevo
+    fun crear(festival: Festival): Int {
+        val sql = """
+            INSERT INTO festivales (nombre, ciudad, mes, edicion, cartel, foto, dotacion_acumulada)
+            VALUES (:nombre, :ciudad, :mes, :edicion, :cartel, :foto, :dotacion_acumulada)
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .param("nombre", festival.nombre)
+            .param("ciudad", festival.ciudad)
+            .param("mes", festival.mes)
+            .param("edicion", festival.edicion)
+            .param("cartel", festival.cartel)
+            .param("foto", festival.foto)
+            .param("dotacion_acumulada", festival.dotacion_acumulada)
+            .update()
+    }
+
+    //Modificar un festival existente (sin alterar el ID)
+    fun actualizar(festival: Festival): Int {
+        val sql = """
+            UPDATE festivales
+            SET nombre = :nombre, ciudad = :ciudad, mes = :mes, edicion = :edicion,
+                cartel = :cartel, foto = :foto, dotacion_acumulada = :dotacion_acumulada
+            WHERE id = :id
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .param("nombre", festival.nombre)
+            .param("ciudad", festival.ciudad)
+            .param("mes", festival.mes)
+            .param("edicion", festival.edicion)
+            .param("cartel", festival.cartel)
+            .param("foto", festival.foto)
+            .param("dotacion_acumulada", festival.dotacion_acumulada)
+            .param("id", festival.id)
+            .update()
+    }
+
+    //Borrar por ID (el ON DELETE CASCADE limpia tablas intermedias)
+    fun borrarPorId(id: Int): Int {
+        val sql = "DELETE FROM festivales WHERE id = :id"
+        return jdbcClient.sql(sql)
+            .param("id", id)
+            .update()
+    }
+
+    //Leer registros desde festivales.csv con Kotlin-CSV y java.nio.file
+    fun leerDesdeCsv(): List<Festival> {
+        if (!Files.exists(rutaCsv)) return emptyList()
+        val filas = csvReader { delimiter = ';' }.readAllWithHeader(rutaCsv.toFile())
+        return filas.map { fila ->
+            Festival(
+                id = fila["id"]?.toIntOrNull() ?: 0,
+                nombre = fila["nombre"] ?: "",
+                ciudad = fila["ciudad"] ?: "",
+                mes = fila["mes"] ?: "",
+                edicion = fila["edicion"]?.toIntOrNull() ?: 0,
+                cartel = fila["cartel"] ?: "",
+                foto = fila["foto"] ?: "",
+                dotacion_acumulada = fila["dotacion_acumulada"]?.toDoubleOrNull() ?: 0.0
+            )
         }
     }
 
-    private fun volcarDatos() {
-        val archivo: File = rutaAcceso.toFile()
-        archivo.parentFile.mkdirs()
-
-        val filas = festivales.map {
-            listOf(it.id.toString(), it.nombre, it.ciudad, it.mes, it.edicion.toString(), it.cartel)
-        }
-        val cabeceras = listOf("id", "nombre", "ciudad", "mes", "edicion", "cartel")
-
-        csvWriter { delimiter = ';' }.writeAll(listOf(cabeceras) + filas, archivo)
-    }
-
-    fun leerTodos(): MutableList<Festival> = festivales
-
-    fun buscarPorId(id: Int): Festival? = festivales.find { it.id == id }
-
-    fun guardar(festival: Festival) {
-        val index = festivales.indexOfFirst { it.id == festival.id }
-        if (index != -1) {
-            festivales[index] = festival
-        } else {
-            val nuevoId = (festivales.maxOfOrNull { it.id } ?: 0) + 1
-            festivales.add(festival.copy(id = nuevoId))
-        }
-        volcarDatos()
-    }
-
-    fun borrarPorId(id: Int) {
-        festivales.removeAll { it.id == id }
-        volcarDatos()
+    //Borrar todos los registros (para reimportación limpia sin huérfanos)
+    fun borrarTodos(): Int {
+        return jdbcClient.sql("DELETE FROM festivales").update()
     }
 }

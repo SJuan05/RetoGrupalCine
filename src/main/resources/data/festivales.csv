@@ -1,8 +1,6 @@
-id;nombre;ciudad;mes;edicion;cartel
-1;Festival de Cannes;Cannes;Mayo;76;cannes.jpg
-2;Festival de Venecia;Venecia;Septiembre;80;venecia.jpg
-3;Festival de San Sebastián;San Sebastián;Septiembre;71;sansebastian.jpg
-4;Berlinale;Berlín;Febrero;74;berlinale.jpg
-5;Sitges Film Festival;Sitges;Octubre;56;sitges.jpg
-6;La homosexualidad de Aarón;Burriana;Marzo;3;soloEnCasa.jpeg
-7;Rave en hogwarts;Hogwarts;Diciembre;2;
+id;nombre;ciudad;mes;edicion;cartel;foto;dotacion_acumulada
+1;Festival de Cannes;Cannes;Mayo;76;cannes.jpg;cannes.jpg;0.0
+2;Festival de Venecia;Venecia;Septiembre;80;venecia.jpg;venecia.jpg;0.0
+3;Festival de San Sebastián;San Sebastián;Septiembre;71;sansebastian.jpg;sansebastian.jpg;0.0
+4;Berlinale;Berlín;Febrero;74;berlinale.jpg;berlinale.jpg;0.0
+5;Sitges Film Festival;Sitges;Octubre;56;sitges.jpg;sitges.jpg;0.0
