@@ -1,5 +1,8 @@
 package com.example.reto2Cine.manel.controller
-
+/**
+ * @author Manel Ortiz Queral
+ * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+ */
 import com.example.reto2Cine.manel.model.Actor
 import com.example.reto2Cine.manel.service.ActorService
 import org.springframework.stereotype.Controller
