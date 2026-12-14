@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Géneros por Festival</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <!--
+     @author Julio Peris Mazuecos
+     Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+    -->
+    <style>
+        body {
+            background-color: #050505;
+            background-image: radial-gradient(circle at top center, #3a0000 0%, #050505 80%);
+            color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        .theatrical-header {
+            font-family: 'Playfair Display', serif;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        .card-theatrical {
+            background: #141414 !important;
+            color: #f8f9fa;
+            border: 1px solid #d4af37;
+            border-radius: 8px;
+        }
+        .card-theatrical-header {
+            background-color: #0a0a0a !important;
+            color: #d4af37 !important;
+            border-bottom: 2px solid #d4af37;
+            font-family: 'Playfair Display', serif;
+        }
+        .table-theatrical {
+            background: #141414 !important;
+            color: #f8f9fa;
+            border: 1px solid #d4af37;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .table-theatrical th {
+            background-color: #0a0a0a !important;
+            color: #d4af37 !important;
+            border-bottom: 2px solid #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+        }
+        .table-theatrical td {
+            background-color: transparent !important;
+            color: #e0e0e0 !important;
+            border-color: rgba(212, 175, 55, 0.15) !important;
+            vertical-align: middle;
+        }
+        .table-hover tbody tr:hover td {
+            background-color: rgba(212, 175, 55, 0.05) !important;
+        }
+        .form-control-theatrical, .form-select-theatrical {
+            background-color: #0d0d0d !important;
+            color: #f8f9fa !important;
+            border: 1px solid rgba(212, 175, 55, 0.45) !important;
+        }
+        .form-control-theatrical:focus, .form-select-theatrical:focus {
+            border-color: #d4af37 !important;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3) !important;
+        }
+        .form-control-theatrical:disabled {
+            background-color: #1c1c1c !important;
+            color: #adb5bd !important;
+        }
+        .btn-theatrical {
+            background-color: transparent;
+            color: #d4af37;
+            border: 1px solid #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 6px 14px;
+            transition: all 0.3s ease;
+        }
+        .btn-theatrical:hover {
+            background-color: #d4af37;
+            color: #050505;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+        .btn-theatrical-light {
+            border-color: #6c757d;
+            color: #adb5bd;
+        }
+        .btn-theatrical-light:hover {
+            background-color: #6c757d;
+            color: #fff;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary gap-2">
+        <h1 class="theatrical-header fw-bold m-0">Géneros por Festival</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/festivales}" class="btn btn-theatrical btn-theatrical-light">Festivales</a>
+            <a th:href="@{/festivales-generos/nuevo}" class="btn btn-theatrical">Asignar Género</a>
+        </div>
+    </div>
+
+    <div th:if="${alerta}" class="alert alert-dark border-warning text-warning" th:text="${alerta}"></div>
+
+    <div th:if="${relaciones.size() > 0}" class="table-responsive shadow-lg">
+        <table class="table table-theatrical table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th class="ps-4">Festival</th>
+                <th>Género Cinematográfico</th>
+                <th>Peso en Programación (%)</th>
+                <th class="text-center pe-4">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${relaciones}">
+                <td class="ps-4 fw-bold text-white" th:text="${r.nombreFestival}"></td>
+                <td class="text-warning fw-semibold" th:text="${r.nombreGenero}"></td>
+                <td th:text="${#numbers.formatDecimal(r.peso_programacion, 1, 2)} + ' %'"></td>
+                <td class="text-center pe-4">
+                    <a th:href="@{/festivales-generos/editar/{idF}/{idG}(idF=${r.id_festival}, idG=${r.id_genero})}"
+                       class="btn btn-sm btn-outline-warning me-1">Editar Peso</a>
+                    <a th:href="@{/festivales-generos/borrar/{idF}/{idG}(idF=${r.id_festival}, idG=${r.id_genero})}"
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('¿Seguro que deseas eliminar esta relación?')">Borrar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:unless="${relaciones.size() > 0}" class="alert alert-dark border-warning text-center text-warning p-4">
+        No hay géneros asociados a festivales todavía.
+    </div>
+
+    <div class="text-start mt-4">
+        <a th:href="@{/}" class="btn btn-theatrical btn-theatrical-light">← Volver al Menú Principal</a>
+    </div>
+</div>
+</body>
+</html>
