@@ -23,7 +23,7 @@ class FestivalGeneroController(
     @GetMapping
     fun listar(model: Model): String {
         model.addAttribute("relaciones", service.listar())
-        return "festivalesGeneros"
+        return "julio/festivalesGeneros"
     }
 
     //FORMULARIO NUEVA RELACIÓN FESTIVAL - GÉNERO
@@ -32,7 +32,7 @@ class FestivalGeneroController(
         model.addAttribute("relacion", FestivalGenero())
         model.addAttribute("festivales", festivalService.listar())
         model.addAttribute("generos", service.listarGeneros())
-        return "formFestivalGenero"
+        return "julio/formFestivalGenero"
     }
 
     //PROCESAR ALTA
@@ -62,7 +62,7 @@ class FestivalGeneroController(
         model.addAttribute("relacion", relacion)
         model.addAttribute("nombreFestival", festival?.nombre ?: "")
         model.addAttribute("nombreGenero", genero?.nombre ?: "")
-        return "editarFestivalGenero"
+        return "julio/editarFestivalGenero"
     }
 
     //PROCESAR ACTUALIZACIÓN DEL ATRIBUTO

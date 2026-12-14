@@ -37,7 +37,7 @@ class FestivalPremioController(
         model.addAttribute("relaciones", filtradas)
         model.addAttribute("festivales", festivalService.listar())
         model.addAttribute("idFestivalSeleccionado", idFestival)
-        return "festivalesPremios"
+        return "julio/festivalesPremios"
     }
 
     //FORMULARIO NUEVA CONCESIÓN DE PREMIO
@@ -46,7 +46,7 @@ class FestivalPremioController(
         model.addAttribute("relacion", FestivalPremio())
         model.addAttribute("festivales", festivalService.listar())
         model.addAttribute("premios", premioService.listar())
-        return "formFestivalPremio"
+        return "julio/formFestivalPremio"
     }
 
     //PROCESAR ALTA
@@ -76,7 +76,7 @@ class FestivalPremioController(
         model.addAttribute("relacion", relacion)
         model.addAttribute("nombreFestival", festival?.nombre ?: "")
         model.addAttribute("nombrePremio", premio?.nombre ?: "")
-        return "editarFestivalPremio"
+        return "julio/editarFestivalPremio"
     }
 
     //PROCESAR ACTUALIZACIÓN DEL ATRIBUTO

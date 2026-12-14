@@ -18,15 +18,15 @@ class PremioController(private val premioService: PremioService) {
     @GetMapping("/premios")
     fun listarPremios(model: Model): String {
         model.addAttribute("premios", premioService.listar())
-        return "premios"
+        return "julio/premios"
     }
 
     //DETALLE
     @GetMapping("/premio/{id}")
     fun verPremio(@PathVariable id: Int, model: Model): String {
-        val premio = premioService.buscar(id) ?: return "errorPremio"
+        val premio = premioService.buscar(id) ?: return "julio/errorPremio"
         model.addAttribute("premio", premio)
-        return "detallePremio"
+        return "julio/detallePremio"
     }
 
     //FORMULARIO NUEVO PREMIO
@@ -34,7 +34,7 @@ class PremioController(private val premioService: PremioService) {
     fun nuevoPremio(model: Model): String {
         model.addAttribute("premio", Premio())
         model.addAttribute("titulo", "Nuevo Premio")
-        return "formPremio"
+        return "julio/formPremio"
     }
 
     //FORMULARIO EDITAR PREMIO
@@ -43,7 +43,7 @@ class PremioController(private val premioService: PremioService) {
         val premio = premioService.buscar(id) ?: return "redirect:/premios"
         model.addAttribute("premio", premio)
         model.addAttribute("titulo", "Editar Premio")
-        return "formPremio"
+        return "julio/formPremio"
     }
 
     //GUARDADO
