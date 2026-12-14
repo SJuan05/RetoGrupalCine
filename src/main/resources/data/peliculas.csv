@@ -1,7 +1,7 @@
-id_pelicula;titulo;director;duracion;puntuacion;imagen
-1;Interstellar;Christopher Nolan;169;8.7;interstellar.jpg
-2;El Padrino;Francis Ford Coppola;175;9.2;el_padrino.jpg
-3;Dragon Ball Super: Broly;Tatsuya Nagamine;100;7.8;broly.jpg
-5;Naruto Shippuden: La película;Hajime Kamegaki;94;6.9;naruto.jpg
+id;titulo;director;duracion;puntuacion;foto
+1;Interstellar;Christopher Nolan;169;8.7;img.png
+2;El Padrino;Francis Ford Coppola;175;9.2;img.png
+3;Dragon Ball Super: Broly;Tatsuya Nagamine;100;7.8;goku.jpg
+5;Naruto Shippuden: La película;Hajime Kamegaki;94;6.9;img.png
 6;Dragon Ball La Pelicula;Akira Toriyama;68;5.5;goku.jpg
 7;Dragon Ball La Pelicula 2;Akira Toriyama;77;8.7;goku2.jpg

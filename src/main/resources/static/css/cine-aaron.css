@@ -1,0 +1,63 @@
+:root {
+    --cine-bg: #0f172a;
+    --cine-card: #1e293b;
+    --cine-accent: #f59e0b;
+    --cine-accent-hover: #d97706;
+    --cine-text: #f8fafc;
+    --cine-muted: #94a3b8;
+}
+
+body.cine-theme {
+    background-color: var(--cine-bg);
+    color: var(--cine-text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.cine-navbar {
+    background: linear-gradient(90deg, #020617 0%, #1e293b 100%);
+    border-bottom: 2px solid var(--cine-accent);
+}
+
+.cine-card {
+    background-color: var(--cine-card);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.cine-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--cine-accent);
+}
+
+.btn-cine {
+    background-color: var(--cine-accent);
+    color: #0f172a;
+    font-weight: 600;
+    border: none;
+}
+
+.btn-cine:hover {
+    background-color: var(--cine-accent-hover);
+    color: #0f172a;
+}
+
+.table-cine {
+    background-color: var(--cine-card);
+    color: var(--cine-text);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.table-cine thead {
+    background-color: #020617;
+    color: var(--cine-accent);
+}
+
+.thumb-cine {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #475569;
+}

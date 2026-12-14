@@ -1,120 +1,64 @@
+<!--
+@author: Aarón García Juan
+Películas, Géneros, Películas-Géneros, Películas-Personajes
+-->
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Catálogo de Películas</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
-    <!--
-      @author [Aarón García Juan]
-      Entidad: Películas
-    -->
-    <style>
-        body {
-            background-color: #050505;
-            background-image: radial-gradient(circle at top center, #001a33 0%, #050505 80%);
-            color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            min-height: 100vh;
-        }
-        .theatrical-header {
-            font-family: 'Playfair Display', serif;
-            color: #4da6ff;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-        }
-        .table-theatrical {
-            background: #141414 !important;
-            color: #f8f9fa;
-            border: 1px solid #4da6ff;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        .table-theatrical th {
-            background-color: #0a0a0a !important;
-            color: #4da6ff !important;
-            border-bottom: 2px solid #4da6ff;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.85rem;
-        }
-        .table-theatrical td {
-            background-color: transparent !important;
-            color: #e0e0e0 !important;
-            border-color: rgba(77, 166, 255, 0.15) !important;
-            vertical-align: middle;
-        }
-        .table-hover tbody tr:hover td {
-            background-color: rgba(77, 166, 255, 0.05) !important;
-        }
-        .btn-theatrical {
-            background-color: transparent;
-            color: #4da6ff;
-            border: 1px solid #4da6ff;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            padding: 6px 14px;
-            transition: all 0.3s ease;
-        }
-        .btn-theatrical:hover {
-            background-color: #4da6ff;
-            color: #050505;
-            box-shadow: 0 0 15px rgba(77, 166, 255, 0.4);
-        }
-        .btn-theatrical-light {
-            border-color: #6c757d;
-            color: #adb5bd;
-        }
-        .btn-theatrical-light:hover {
-            background-color: #6c757d;
-            color: #fff;
-            box-shadow: none;
-        }
-    </style>
+    <title>Películas - Aarón</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-<div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary">
-        <h1 class="theatrical-header fw-bold m-0">Catálogo de Películas</h1>
-        <a href="/peliculas/nueva" class="btn btn-theatrical">Añadir Nueva Película</a>
+<body class="bg-dark text-light">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-warning fw-bold mb-0">Películas</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/aaron}" class="btn btn-outline-warning btn-sm">Volver al panel</a>
+            <a th:href="@{/index.html}" class="btn btn-outline-light btn-sm">Volver al inicio</a>
+        </div>
     </div>
 
-    <div th:if="${peliculas.size() > 0}" class="table-responsive shadow-lg">
-        <table class="table table-theatrical align-middle mb-0">
-            <thead>
-            <tr>
-                <th class="ps-4">ID</th>
-                <th>Título</th>
-                <th>Director</th>
-                <th>Puntuación</th>
-                <th class="text-center pe-4">Acciones</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="pelicula: ${peliculas}">
-                <td class="ps-4 text-info fw-bold" th:text="${pelicula.id}"></td>
-                <td th:text="${pelicula.titulo}" class="fw-bold text-white"></td>
-                <td th:text="${pelicula.director}"></td>
-                <td th:text="${pelicula.puntuacion}"></td>
-                <td class="text-center pe-4">
-                    <a th:href="@{/peliculas/{id}(id=${pelicula.id})}" class="btn btn-sm btn-outline-info me-1">Detalles</a>
-                    <a th:href="@{/peliculas/editar/{id}(id=${pelicula.id})}" class="btn btn-sm btn-outline-warning me-1">Editar</a>
-                    <a th:href="@{/peliculas/borrar/{id}(id=${pelicula.id})}" class="btn btn-sm btn-outline-danger"
-                       onclick="return confirm('¿Seguro que deseas eliminar esta película de la base de datos?')">Borrar</a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+    <div th:if="${mensajeOk}" class="alert alert-success" th:text="${mensajeOk}"></div>
+    <div th:if="${mensajeError}" class="alert alert-danger" th:text="${mensajeError}"></div>
+
+    <div class="d-flex gap-2 mb-3">
+        <a th:href="@{/aaron/peliculas/nueva}" class="btn btn-warning fw-semibold">+ Nueva Película</a>
+        <form th:action="@{/aaron/peliculas/importar}" method="post"
+              onsubmit="return confirm('Se reimportará peliculas.csv y se limpiarán sus relaciones. ¿Continuar?');">
+            <button type="submit" class="btn btn-outline-info">Importar CSV</button>
+        </form>
     </div>
 
-    <div th:unless="${peliculas.size() > 0}" class="alert alert-dark border-info text-center text-info p-4">
-        No se han encontrado películas registradas.
-    </div>
-
-    <div class="text-start mt-4">
-        <a href="/" class="btn btn-theatrical btn-theatrical-light">← Volver al Menú Principal</a>
-    </div>
+    <table class="table table-dark table-striped table-hover align-middle">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Director</th>
+            <th>Duración</th>
+            <th>Puntuación</th>
+            <th class="text-end">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${peliculas}">
+            <td th:text="${p.id}">1</td>
+            <td class="fw-semibold" th:text="${p.titulo}">Título</td>
+            <td th:text="${p.director}">Director</td>
+            <td th:text="${p.duracion} + ' min'">120 min</td>
+            <td><span class="badge bg-warning text-dark" th:text="${p.puntuacion}">8.5</span></td>
+            <td class="text-end">
+                <a th:href="@{/aaron/peliculas/{id}(id=${p.id})}" class="btn btn-sm btn-info">Detalle</a>
+                <a th:href="@{/aaron/peliculas/editar/{id}(id=${p.id})}" class="btn btn-sm btn-warning">Editar</a>
+                <form th:action="@{/aaron/peliculas/eliminar/{id}(id=${p.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('¿Seguro que deseas borrar esta película?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Borrar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
 </div>
 </body>
 </html>

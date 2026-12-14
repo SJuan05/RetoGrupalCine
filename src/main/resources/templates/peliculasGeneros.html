@@ -1,0 +1,57 @@
+<!--
+@author: Aarón García Juan
+Películas, Géneros, Películas-Géneros, Películas-Personajes
+-->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Películas - Géneros - Aarón</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-light">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-info fw-bold mb-0">Películas - Géneros (N:M)</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/aaron}" class="btn btn-outline-warning btn-sm">Volver al panel</a>
+            <a th:href="@{/index.html}" class="btn btn-outline-light btn-sm">Volver al inicio</a>
+        </div>
+    </div>
+
+    <div th:if="${mensajeOk}" class="alert alert-success" th:text="${mensajeOk}"></div>
+
+    <a th:href="@{/aaron/peliculas-generos/nueva}" class="btn btn-info fw-semibold mb-3">+ Asignar Género a Película</a>
+
+    <table class="table table-dark table-striped table-hover align-middle">
+        <thead>
+        <tr>
+            <th>Película</th>
+            <th>Género</th>
+            <th>¿Género Principal?</th>
+            <th class="text-end">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${relaciones}">
+            <td class="fw-semibold" th:text="${r.tituloPelicula}">Película</td>
+            <td th:text="${r.nombreGenero}">Género</td>
+            <td>
+                <span th:if="${r.esPrincipal == 1}" class="badge bg-success">Principal (1)</span>
+                <span th:if="${r.esPrincipal != 1}" class="badge bg-secondary">Secundario (0)</span>
+            </td>
+            <td class="text-end">
+                <a th:href="@{/aaron/peliculas-generos/editar/{pId}/{gId}(pId=${r.peliculaId}, gId=${r.generoId})}"
+                   class="btn btn-sm btn-warning">Editar</a>
+                <form th:action="@{/aaron/peliculas-generos/eliminar/{pId}/{gId}(pId=${r.peliculaId}, gId=${r.generoId})}"
+                      method="post" class="d-inline"
+                      onsubmit="return confirm('¿Eliminar esta relación Película-Género?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

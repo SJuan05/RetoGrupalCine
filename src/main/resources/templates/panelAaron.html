@@ -1,0 +1,63 @@
+<!--
+@author: Aarón García Juan
+Películas, Géneros, Películas-Géneros, Películas-Personajes
+-->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Aarón - Reto2Cine</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-light">
+<nav class="navbar navbar-dark bg-black border-bottom border-warning px-4 py-3 mb-4">
+    <div class="container d-flex justify-content-between">
+        <span class="navbar-brand text-warning fw-bold">Panel de Aarón García Juan</span>
+        <a th:href="@{/index.html}" class="btn btn-outline-light btn-sm">Volver al inicio</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Gestión Cinematográfica</h2>
+            <p class="text-secondary mb-0">CRUD de Películas, Géneros y relaciones N:M</p>
+        </div>
+        <a th:href="@{/aaron/informe-pdf}" target="_blank" class="btn btn-danger fw-semibold">
+            Generar Informe PDF (OpenPDF)
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card bg-secondary bg-opacity-25 border-warning text-light p-4 h-100">
+                <h4 class="text-warning">1. Películas <span class="badge bg-warning text-dark" th:text="${totalPeliculas}">0</span></h4>
+                <p class="text-light-emphasis">Tabla primaria: importar CSV, listar, detalle con foto, crear, modificar y borrar.</p>
+                <a th:href="@{/aaron/peliculas}" class="btn btn-warning fw-semibold mt-auto">Gestionar Películas</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-secondary bg-opacity-25 border-warning text-light p-4 h-100">
+                <h4 class="text-warning">2. Géneros <span class="badge bg-warning text-dark" th:text="${totalGeneros}">0</span></h4>
+                <p class="text-light-emphasis">Tabla secundaria: importar CSV, listar, detalle con foto, crear, modificar y borrar.</p>
+                <a th:href="@{/aaron/generos}" class="btn btn-warning fw-semibold mt-auto">Gestionar Géneros</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-secondary bg-opacity-25 border-info text-light p-4 h-100">
+                <h4 class="text-info">3. Películas - Géneros (N:M) <span class="badge bg-info text-dark" th:text="${totalPeliculasGeneros}">0</span></h4>
+                <p class="text-light-emphasis">Relación interna: asignación mediante desplegables y marca de género principal.</p>
+                <a th:href="@{/aaron/peliculas-generos}" class="btn btn-info fw-semibold mt-auto">Gestionar Películas - Géneros</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-secondary bg-opacity-25 border-success text-light p-4 h-100">
+                <h4 class="text-success">4. Películas - Personajes (N:M) <span class="badge bg-success" th:text="${totalPeliculasPersonajes}">0</span></h4>
+                <p class="text-light-emphasis">Relación cruzada con los personajes del módulo de Manel.</p>
+                <a th:href="@{/aaron/peliculas-personajes}" class="btn btn-success fw-semibold mt-auto">Gestionar Películas - Personajes</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
