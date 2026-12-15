@@ -13,8 +13,8 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
 </head>
 <body class="cine-theme d-flex align-items-center justify-content-center min-vh-100 py-5">
 <div class="container">
-    <div class="card cine-card p-4 mx-auto" style="max-width: 620px;">
-        <h2 class="theatrical-title fw-bold mb-3" th:text="${esEdicion} ? 'Modificar Año de Interpretación' : 'Asociar Nuevo Personaje a Actor'">Formulario</h2>
+    <div class="card cine-card emerald-accent p-4 mx-auto" style="max-width: 620px;">
+        <h2 class="theatrical-title-emerald fw-bold mb-3" th:text="${esEdicion} ? 'Modificar Año de Interpretación' : 'Asociar Nuevo Personaje a Actor'">Formulario</h2>
         <p class="text-secondary mb-4">Relación N:M entre Actor y Personaje con atributo propio (Año).</p>
 
         <form th:action="@{/actores-personajes/guardar}" th:object="${relacion}" method="post">
@@ -22,7 +22,7 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
 
             <div class="mb-3">
                 <label class="form-label text-white">Actor</label>
-                <select class="form-select form-select-lumiere" th:field="*{actorId}" th:disabled="${esEdicion}" required>
+                <select class="form-select form-select-lumiere emerald-accent" th:field="*{actorId}" th:disabled="${esEdicion}" required>
                     <option th:each="a : ${actores}" th:value="${a.id}" th:text="${a.nombre}"></option>
                 </select>
                 <input type="hidden" th:if="${esEdicion}" th:field="*{actorId}">
@@ -30,7 +30,7 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
 
             <div class="mb-3">
                 <label class="form-label text-white">Personaje</label>
-                <select class="form-select form-select-lumiere" th:field="*{personajeId}" th:disabled="${esEdicion}" required>
+                <select class="form-select form-select-lumiere emerald-accent" th:field="*{personajeId}" th:disabled="${esEdicion}" required>
                     <option th:each="p : ${personajes}" th:value="${p.id}" th:text="${p.nombre}"></option>
                 </select>
                 <input type="hidden" th:if="${esEdicion}" th:field="*{personajeId}">
@@ -38,13 +38,13 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
 
             <div class="mb-4">
                 <label class="form-label text-white">Año de Interpretación</label>
-                <input type="number" class="form-control form-control-lumiere" th:field="*{anyo}" placeholder="2026" required>
+                <input type="number" class="form-control form-control-lumiere emerald-accent" th:field="*{anyo}" placeholder="2026" required>
             </div>
 
             <div class="d-flex gap-3 pt-2">
-                <button type="submit" class="btn btn-theatrical px-4">Guardar Asignación</button>
-                <a th:href="@{/actores-personajes}" class="btn btn-theatrical">Cancelar</a>
-                <a th:href="@{/manel}" class="btn btn-theatrical ms-auto">Panel</a>
+                <button type="submit" class="btn btn-theatrical btn-theatrical-emerald px-4">Guardar Asignación</button>
+                <a th:href="@{/actores-personajes}" class="btn btn-theatrical btn-theatrical-emerald">Cancelar</a>
+                <a th:href="@{/manel}" class="btn btn-theatrical btn-theatrical-emerald ms-auto">Panel</a>
             </div>
         </form>
     </div>

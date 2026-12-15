@@ -196,3 +196,77 @@ body.cine-theme {
     color: #e74c3c;
     border-radius: 10px;
 }
+
+:root {
+    --lumiere-emerald: #34d399;
+    --lumiere-emerald-hover: #6ee7b7;
+    --lumiere-emerald-glow: rgba(52, 211, 153, 0.25);
+}
+
+.theatrical-title-emerald {
+    font-family: 'Playfair Display', serif;
+    color: var(--lumiere-emerald);
+    text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.cine-card.emerald-accent {
+    border-color: var(--lumiere-emerald);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 20px var(--lumiere-emerald-glow);
+}
+
+.cine-card.emerald-accent:hover {
+    border-color: var(--lumiere-emerald-hover);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(52, 211, 153, 0.4);
+}
+
+.btn-theatrical-emerald {
+    color: var(--lumiere-emerald);
+    border-color: var(--lumiere-emerald);
+}
+
+.btn-theatrical-emerald:hover {
+    background-color: var(--lumiere-emerald);
+    color: #050505;
+    box-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
+}
+
+.badge-emerald {
+    background: rgba(52, 211, 153, 0.15);
+    color: var(--lumiere-emerald);
+    border: 1px solid var(--lumiere-emerald);
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.thumb-cine.emerald-accent {
+    border-color: var(--lumiere-emerald);
+}
+
+.table-cine.emerald-accent thead {
+    background: linear-gradient(180deg, #0b221a 0%, #0d0d0d 100%);
+    border-bottom: 2px solid var(--lumiere-emerald);
+}
+
+.table-cine.emerald-accent thead th {
+    color: var(--lumiere-emerald);
+}
+
+.table-cine.emerald-accent tbody tr:hover {
+    background-color: rgba(52, 211, 153, 0.05);
+}
+
+.form-control-lumiere.emerald-accent:focus,
+.form-select-lumiere.emerald-accent:focus {
+    border-color: var(--lumiere-emerald) !important;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.3) !important;
+}
+
+.cine-navbar.emerald-accent {
+    border-bottom: 1px solid var(--lumiere-emerald);
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(52, 211, 153, 0.15);
+}
+
+.border-emerald {
+    border-color: var(--lumiere-emerald) !important;
+}

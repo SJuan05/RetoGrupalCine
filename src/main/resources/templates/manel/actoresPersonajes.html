@@ -16,12 +16,12 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="theatrical-title display-6 fw-bold mb-1">Relación Actores - Personajes (N:M)</h2>
+            <h2 class="theatrical-title-emerald display-6 fw-bold mb-1">Relación Actores - Personajes (N:M)</h2>
             <p class="text-secondary mb-0">Gestión de asignaciones y atributo propio (Año de Interpretación)</p>
         </div>
         <div class="d-flex gap-2">
-            <a th:href="@{/manel}" class="btn btn-theatrical">Volver al Panel</a>
-            <a th:href="@{/index.html}" class="btn btn-theatrical">Hub Lumière</a>
+            <a th:href="@{/manel}" class="btn btn-theatrical btn-theatrical-emerald">Volver al Panel</a>
+            <a th:href="@{/index.html}" class="btn btn-theatrical btn-theatrical-emerald">Hub Lumière</a>
         </div>
     </div>
 
@@ -29,13 +29,13 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
     <div th:if="${mensajeError}" class="alert alert-lumiere-err p-3 mb-4" th:text="${mensajeError}"></div>
 
     <div class="mb-4">
-        <a th:href="@{/actores-personajes/nueva}" class="btn btn-theatrical">
+        <a th:href="@{/actores-personajes/nueva}" class="btn btn-theatrical btn-theatrical-emerald">
             + Asociar Personaje a Actor
         </a>
     </div>
 
     <div class="table-responsive">
-        <table class="table table-dark table-hover align-middle table-cine">
+        <table class="table table-dark table-hover align-middle table-cine emerald-accent">
             <thead>
             <tr>
                 <th>Actor</th>
@@ -49,12 +49,12 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
                 <td class="fw-semibold text-white" th:text="${r.nombreActor}">Actor</td>
                 <td class="text-secondary" th:text="${r.nombrePersonaje}">Personaje</td>
                 <td class="text-center">
-                    <span class="badge badge-lumiere" th:text="${r.anyo}">2026</span>
+                    <span class="badge badge-emerald" th:text="${r.anyo}">2026</span>
                 </td>
                 <td class="text-end">
                     <div class="btn-group gap-1">
                         <a th:href="@{/actores-personajes/editar/{aId}/{pId}(aId=${r.actorId}, pId=${r.personajeId})}"
-                           class="btn btn-theatrical btn-sm">Editar año</a>
+                           class="btn btn-theatrical btn-theatrical-emerald btn-sm">Editar año</a>
                         <form th:action="@{/actores-personajes/eliminar/{aId}/{pId}(aId=${r.actorId}, pId=${r.personajeId})}"
                               method="post" class="d-inline"
                               onsubmit="return confirm('¿Desvincular este personaje del actor?');">

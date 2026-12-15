@@ -13,25 +13,25 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
 </head>
 <body class="cine-theme d-flex align-items-center justify-content-center min-vh-100 py-5">
 <div class="container">
-    <div class="card cine-card p-4 mx-auto" style="max-width: 800px;">
+    <div class="card cine-card emerald-accent p-4 mx-auto" style="max-width: 800px;">
         <div class="row g-4 align-items-center">
             <div class="col-md-5 text-center">
                 <img th:src="@{'/fotos/' + ${personaje.foto}}" alt="Foto del personaje"
-                     class="img-fluid rounded border border-warning shadow-lg" style="max-height: 380px; object-fit: cover;">
+                     class="img-fluid rounded border border-emerald shadow-lg" style="max-height: 380px; object-fit: cover;">
             </div>
             <div class="col-md-7">
-                <span class="badge badge-lumiere mb-3" th:text="'Personaje #' + ${personaje.id}">ID</span>
-                <h1 class="display-6 theatrical-title fw-bold mb-3" th:text="${personaje.nombre}">Nombre del Personaje</h1>
+                <span class="badge badge-emerald mb-3" th:text="'Personaje #' + ${personaje.id}">ID</span>
+                <h1 class="display-6 theatrical-title-emerald fw-bold mb-3" th:text="${personaje.nombre}">Nombre del Personaje</h1>
 
                 <div class="mb-4 text-secondary">
                     <p class="mb-2 fs-6"><strong class="text-white">Rol:</strong> <span th:text="${personaje.rol}">Rol</span></p>
                     <p class="mb-2 fs-6"><strong class="text-white">Líneas de Guion:</strong> <span th:text="${personaje.lineasGuion}">100</span></p>
-                    <p class="mb-2 fs-6"><strong class="text-white">Minutos en Pantalla:</strong> <span class="badge badge-lumiere fs-6" th:text="${personaje.minutosPantalla} + ' min'">90 min</span></p>
+                    <p class="mb-2 fs-6"><strong class="text-white">Minutos en Pantalla:</strong> <span class="badge badge-emerald fs-6" th:text="${personaje.minutosPantalla} + ' min'">90 min</span></p>
                 </div>
 
                 <div class="d-flex gap-3 pt-3 border-top border-secondary">
-                    <a th:href="@{/personajes}" class="btn btn-theatrical">Volver a Personajes</a>
-                    <a th:href="@{/manel}" class="btn btn-theatrical">Volver al Panel</a>
+                    <a th:href="@{/personajes}" class="btn btn-theatrical btn-theatrical-emerald">Volver a Personajes</a>
+                    <a th:href="@{/manel}" class="btn btn-theatrical btn-theatrical-emerald">Volver al Panel</a>
                 </div>
             </div>
         </div>

@@ -16,12 +16,12 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="theatrical-title display-6 fw-bold mb-1">Catálogo de Personajes</h2>
+            <h2 class="theatrical-title-emerald display-6 fw-bold mb-1">Catálogo de Personajes</h2>
             <p class="text-secondary mb-0">Gestión de la tabla maestra de Personajes</p>
         </div>
         <div class="d-flex gap-2">
-            <a th:href="@{/manel}" class="btn btn-theatrical">Volver al Panel</a>
-            <a th:href="@{/index.html}" class="btn btn-theatrical">Hub Lumière</a>
+            <a th:href="@{/manel}" class="btn btn-theatrical btn-theatrical-emerald">Volver al Panel</a>
+            <a th:href="@{/index.html}" class="btn btn-theatrical btn-theatrical-emerald">Hub Lumière</a>
         </div>
     </div>
 
@@ -29,17 +29,17 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
     <div th:if="${mensajeError}" class="alert alert-lumiere-err p-3 mb-4" th:text="${mensajeError}"></div>
 
     <div class="d-flex gap-3 mb-4">
-        <a th:href="@{/personajes/nuevo}" class="btn btn-theatrical">
+        <a th:href="@{/personajes/nuevo}" class="btn btn-theatrical btn-theatrical-emerald">
             + Nuevo Personaje
         </a>
         <form th:action="@{/personajes/importar}" method="post"
               onsubmit="return confirm('Se reimportarán los datos desde personajes.csv. ¿Continuar?');">
-            <button type="submit" class="btn btn-theatrical">Importar CSV (personajes.csv)</button>
+            <button type="submit" class="btn btn-theatrical btn-theatrical-emerald">Importar CSV (personajes.csv)</button>
         </form>
     </div>
 
     <div class="table-responsive">
-        <table class="table table-dark table-hover align-middle table-cine">
+        <table class="table table-dark table-hover align-middle table-cine emerald-accent">
             <thead>
             <tr>
                 <th class="text-center">ID</th>
@@ -55,18 +55,18 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
             <tr th:each="p : ${personajes}">
                 <td class="text-center fw-bold text-secondary" th:text="${p.id}">1</td>
                 <td class="text-center">
-                    <img th:src="@{'/fotos/' + ${p.foto}}" alt="Foto Personaje" class="thumb-cine">
+                    <img th:src="@{'/fotos/' + ${p.foto}}" alt="Foto Personaje" class="thumb-cine emerald-accent">
                 </td>
                 <td class="fw-semibold text-white fs-6" th:text="${p.nombre}">Nombre</td>
                 <td class="text-secondary" th:text="${p.rol}">Rol</td>
                 <td class="text-center" th:text="${p.lineasGuion}">100</td>
                 <td class="text-center">
-                    <span class="badge badge-lumiere" th:text="${p.minutosPantalla} + ' min'">90 min</span>
+                    <span class="badge badge-emerald" th:text="${p.minutosPantalla} + ' min'">90 min</span>
                 </td>
                 <td class="text-end">
                     <div class="btn-group gap-1">
-                        <a th:href="@{/personaje/{id}(id=${p.id})}" class="btn btn-theatrical btn-sm">Detalle</a>
-                        <a th:href="@{/personajes/editar/{id}(id=${p.id})}" class="btn btn-theatrical btn-sm">Editar</a>
+                        <a th:href="@{/personaje/{id}(id=${p.id})}" class="btn btn-theatrical btn-theatrical-emerald btn-sm">Detalle</a>
+                        <a th:href="@{/personajes/editar/{id}(id=${p.id})}" class="btn btn-theatrical btn-theatrical-emerald btn-sm">Editar</a>
                         <form th:action="@{/personajes/eliminar/{id}(id=${p.id})}" method="post" class="d-inline"
                               onsubmit="return confirm('¿Eliminar este personaje de la base de datos?');">
                             <button type="submit" class="btn btn-theatrical btn-theatrical-danger btn-sm">Borrar</button>

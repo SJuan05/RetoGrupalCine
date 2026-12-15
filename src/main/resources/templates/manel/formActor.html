@@ -13,47 +13,47 @@ Actores, Personajes, Actores-Personajes, Actores-Premios
 </head>
 <body class="cine-theme d-flex align-items-center justify-content-center min-vh-100 py-5">
 <div class="container">
-    <div class="card cine-card p-4 mx-auto" style="max-width: 650px;">
-        <h2 class="theatrical-title fw-bold mb-4" th:text="${esEdicion} ? 'Modificar Actor' : 'Registrar Nuevo Actor'">Formulario</h2>
+    <div class="card cine-card emerald-accent p-4 mx-auto" style="max-width: 650px;">
+        <h2 class="theatrical-title-emerald fw-bold mb-4" th:text="${esEdicion} ? 'Modificar Actor' : 'Registrar Nuevo Actor'">Formulario</h2>
 
         <form th:action="@{/actores/guardar}" th:object="${actor}" method="post">
             <input type="hidden" th:field="*{id}">
 
             <div th:if="${esEdicion}" class="mb-3">
                 <label class="form-label text-secondary">ID Actor (Lectura)</label>
-                <input type="text" class="form-control form-control-lumiere" th:value="*{id}" readonly>
+                <input type="text" class="form-control form-control-lumiere emerald-accent" th:value="*{id}" readonly>
             </div>
 
             <div class="mb-3">
                 <label class="form-label text-white">Nombre del Actor</label>
-                <input type="text" class="form-control form-control-lumiere" th:field="*{nombre}" placeholder="Ej. Marlon Brando" required>
+                <input type="text" class="form-control form-control-lumiere emerald-accent" th:field="*{nombre}" placeholder="Ej. Marlon Brando" required>
             </div>
 
             <div class="mb-3">
                 <label class="form-label text-white">Nacionalidad</label>
-                <input type="text" class="form-control form-control-lumiere" th:field="*{nacionalidad}" placeholder="Ej. Estadounidense" required>
+                <input type="text" class="form-control form-control-lumiere emerald-accent" th:field="*{nacionalidad}" placeholder="Ej. Estadounidense" required>
             </div>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label class="form-label text-white">Edad (años)</label>
-                    <input type="number" class="form-control form-control-lumiere" th:field="*{edad}" min="1" placeholder="50" required>
+                    <input type="number" class="form-control form-control-lumiere emerald-accent" th:field="*{edad}" min="1" placeholder="50" required>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label text-white">Caché (€)</label>
-                    <input type="number" step="0.01" class="form-control form-control-lumiere" th:field="*{cache}" min="0" placeholder="1000000" required>
+                    <input type="number" step="0.01" class="form-control form-control-lumiere emerald-accent" th:field="*{cache}" min="0" placeholder="1000000" required>
                 </div>
             </div>
 
             <div class="mb-4">
                 <label class="form-label text-white">Archivo de Foto (en /static/fotos/)</label>
-                <input type="text" class="form-control form-control-lumiere" th:field="*{foto}" placeholder="ej. brando.jpg" required>
+                <input type="text" class="form-control form-control-lumiere emerald-accent" th:field="*{foto}" placeholder="ej. brando.jpg" required>
             </div>
 
             <div class="d-flex gap-3 pt-2">
-                <button type="submit" class="btn btn-theatrical px-4">Guardar Actor</button>
-                <a th:href="@{/actores}" class="btn btn-theatrical">Cancelar</a>
-                <a th:href="@{/manel}" class="btn btn-theatrical ms-auto">Panel</a>
+                <button type="submit" class="btn btn-theatrical btn-theatrical-emerald px-4">Guardar Actor</button>
+                <a th:href="@{/actores}" class="btn btn-theatrical btn-theatrical-emerald">Cancelar</a>
+                <a th:href="@{/manel}" class="btn btn-theatrical btn-theatrical-emerald ms-auto">Panel</a>
             </div>
         </form>
     </div>
