@@ -36,7 +36,7 @@ class ActorPremioController(
     fun nueva(model: Model): String {
         model.addAttribute("relacion", ActorPremio())
         model.addAttribute("actores", actorService.listarTodas())
-        model.addAttribute("premios", premioService.listarTodas())
+        model.addAttribute("premios", premioService.listar())
         model.addAttribute("esEdicion", false)
         return "manel/formActorPremio"
     }
