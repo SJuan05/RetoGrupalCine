@@ -13,8 +13,8 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 </head>
 <body class="cine-theme d-flex align-items-center justify-content-center min-vh-100 py-5">
 <div class="container">
-    <div class="card cine-card p-4 mx-auto" style="max-width: 620px;">
-        <h2 class="theatrical-title fw-bold mb-3" th:text="${esEdicion} ? 'Modificar Papel del Personaje' : 'Asociar Nuevo Personaje a Película'">Formulario</h2>
+    <div class="card cine-card cyan-accent p-4 mx-auto" style="max-width: 620px;">
+        <h2 class="theatrical-title-cyan fw-bold mb-3" th:text="${esEdicion} ? 'Modificar Papel del Personaje' : 'Asociar Nuevo Personaje a Película'">Formulario</h2>
         <p class="text-secondary mb-4">Relación N:M cruzada con el módulo de Actores de Manel.</p>
 
         <form th:action="@{/aaron/peliculas-personajes/guardar}" th:object="${relacion}" method="post">
@@ -22,7 +22,7 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 
             <div class="mb-3">
                 <label class="form-label text-white">Película</label>
-                <select class="form-select form-select-lumiere" th:field="*{peliculaId}" th:disabled="${esEdicion}" required>
+                <select class="form-select form-select-lumiere cyan-accent" th:field="*{peliculaId}" th:disabled="${esEdicion}" required>
                     <option th:each="p : ${peliculas}" th:value="${p.id}" th:text="${p.titulo}"></option>
                 </select>
                 <input type="hidden" th:if="${esEdicion}" th:field="*{peliculaId}">
@@ -30,7 +30,7 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 
             <div class="mb-3">
                 <label class="form-label text-white">Personaje (Módulo Actores - Manel)</label>
-                <select class="form-select form-select-lumiere" th:field="*{personajeId}" th:disabled="${esEdicion}" required>
+                <select class="form-select form-select-lumiere cyan-accent" th:field="*{personajeId}" th:disabled="${esEdicion}" required>
                     <option th:each="pj : ${personajes}" th:value="${pj['personaje_id']}" th:text="${pj['nombre']}"></option>
                 </select>
                 <input type="hidden" th:if="${esEdicion}" th:field="*{personajeId}">
@@ -38,13 +38,13 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 
             <div class="mb-4">
                 <label class="form-label text-white">Papel del Actor / Rol en la película</label>
-                <input type="text" class="form-control form-control-lumiere" th:field="*{papelActor}" placeholder="Ej. Protagonista, Antagonista, Secundario..." required>
+                <input type="text" class="form-control form-control-lumiere cyan-accent" th:field="*{papelActor}" placeholder="Ej. Protagonista, Antagonista, Secundario..." required>
             </div>
 
             <div class="d-flex gap-3 pt-2">
-                <button type="submit" class="btn btn-theatrical px-4">Guardar Vinculación</button>
-                <a th:href="@{/aaron/peliculas-personajes}" class="btn btn-theatrical">Cancelar</a>
-                <a th:href="@{/aaron}" class="btn btn-theatrical ms-auto">Panel</a>
+                <button type="submit" class="btn btn-theatrical btn-theatrical-cyan px-4">Guardar Vinculación</button>
+                <a th:href="@{/aaron/peliculas-personajes}" class="btn btn-theatrical btn-theatrical-cyan">Cancelar</a>
+                <a th:href="@{/aaron}" class="btn btn-theatrical btn-theatrical-cyan ms-auto">Panel</a>
             </div>
         </form>
     </div>

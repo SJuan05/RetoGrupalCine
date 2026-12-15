@@ -270,3 +270,36 @@ body.cine-theme {
 .border-emerald {
     border-color: var(--lumiere-emerald) !important;
 }
+
+/* === COMPLEMENTOS TEMA CYAN (MÓDULO AARÓN) === */
+.cine-navbar.cyan-accent {
+    border-bottom: 1px solid var(--lumiere-cyan);
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(56, 189, 248, 0.15);
+}
+
+.border-cyan {
+    border-color: var(--lumiere-cyan) !important;
+}
+
+.thumb-cine.cyan-accent {
+    border-color: var(--lumiere-cyan);
+}
+
+.table-cine.cyan-accent thead {
+    background: linear-gradient(180deg, #0c1f2e 0%, #0d0d0d 100%);
+    border-bottom: 2px solid var(--lumiere-cyan);
+}
+
+.table-cine.cyan-accent thead th {
+    color: var(--lumiere-cyan);
+}
+
+.table-cine.cyan-accent tbody tr:hover {
+    background-color: rgba(56, 189, 248, 0.05);
+}
+
+.form-control-lumiere.cyan-accent:focus,
+.form-select-lumiere.cyan-accent:focus {
+    border-color: var(--lumiere-cyan) !important;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3) !important;
+}

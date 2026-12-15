@@ -13,10 +13,10 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 </head>
 <body class="cine-theme d-flex flex-column">
 
-<nav class="navbar cine-navbar px-4 py-3 mb-5">
+<nav class="navbar cine-navbar cyan-accent px-4 py-3 mb-5">
     <div class="container d-flex justify-content-between align-items-center">
-        <span class="navbar-brand theatrical-title fs-3 fw-bold mb-0">Módulo Cinematográfico</span>
-        <a th:href="@{/index.html}" class="btn btn-theatrical">
+        <span class="navbar-brand theatrical-title-cyan fs-3 fw-bold mb-0">Módulo Cinematográfico</span>
+        <a th:href="@{/index.html}" class="btn btn-theatrical btn-theatrical-cyan">
             ‹ Volver al Hub Lumière
         </a>
     </div>
@@ -25,11 +25,11 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 <div class="container my-auto pb-5">
     <div class="d-flex justify-content-between align-items-end mb-5 border-bottom border-secondary pb-3">
         <div>
-            <span class="badge badge-lumiere mb-2">Desarrollado por Aarón García Juan</span>
-            <h1 class="display-5 theatrical-title fw-bold mb-1">Panel de Gestión Cinematográfica</h1>
+            <span class="badge badge-cyan mb-2">Desarrollado por Aarón García Juan</span>
+            <h1 class="display-5 theatrical-title-cyan fw-bold mb-1">Panel de Gestión Cinematográfica</h1>
             <p class="text-secondary mb-0">Administración de Películas, Géneros, Elenco e Informes PDF</p>
         </div>
-        <a th:href="@{/aaron/informe-pdf}" target="_blank" class="btn btn-theatrical py-2 px-4">
+        <a th:href="@{/aaron/informe-pdf}" target="_blank" class="btn btn-theatrical btn-theatrical-cyan py-2 px-4">
             Generar Informe PDF (OpenPDF)
         </a>
     </div>
@@ -37,13 +37,13 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
     <div class="row g-4">
         <!-- 1. Películas -->
         <div class="col-md-6">
-            <div class="card cine-card p-4 h-100 d-flex flex-column">
+            <div class="card cine-card cyan-accent p-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 class="theatrical-title mb-0">1. Películas</h3>
-                    <span class="badge badge-lumiere fs-6" th:text="${totalPeliculas} + ' Películas'">0</span>
+                    <h3 class="theatrical-title-cyan mb-0">1. Películas</h3>
+                    <span class="badge badge-cyan fs-6" th:text="${totalPeliculas} + ' Películas'">0</span>
                 </div>
                 <p class="text-secondary mb-4">Catálogo de largometrajes, directores, calificaciones, carátulas e importación CSV.</p>
-                <a th:href="@{/aaron/peliculas}" class="btn btn-theatrical mt-auto w-100">
+                <a th:href="@{/aaron/peliculas}" class="btn btn-theatrical btn-theatrical-cyan mt-auto w-100">
                     Gestionar Catálogo de Películas
                 </a>
             </div>
@@ -51,13 +51,13 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 
         <!-- 2. Géneros -->
         <div class="col-md-6">
-            <div class="card cine-card p-4 h-100 d-flex flex-column">
+            <div class="card cine-card cyan-accent p-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 class="theatrical-title mb-0">2. Géneros</h3>
-                    <span class="badge badge-lumiere fs-6" th:text="${totalGeneros} + ' Géneros'">0</span>
+                    <h3 class="theatrical-title-cyan mb-0">2. Géneros</h3>
+                    <span class="badge badge-cyan fs-6" th:text="${totalGeneros} + ' Géneros'">0</span>
                 </div>
                 <p class="text-secondary mb-4">Clasificación cinematográfica, índices de popularidad e importación CSV.</p>
-                <a th:href="@{/aaron/generos}" class="btn btn-theatrical mt-auto w-100">
+                <a th:href="@{/aaron/generos}" class="btn btn-theatrical btn-theatrical-cyan mt-auto w-100">
                     Gestionar Géneros
                 </a>
             </div>
@@ -65,13 +65,13 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 
         <!-- 3. Películas - Géneros (N:M) -->
         <div class="col-md-6">
-            <div class="card cine-card p-4 h-100 d-flex flex-column">
+            <div class="card cine-card cyan-accent p-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 class="theatrical-title mb-0">3. Películas - Géneros (N:M)</h3>
-                    <span class="badge badge-lumiere fs-6" th:text="${totalPeliculasGeneros} + ' Enlaces'">0</span>
+                    <h3 class="theatrical-title-cyan mb-0">3. Películas - Géneros (N:M)</h3>
+                    <span class="badge badge-cyan fs-6" th:text="${totalPeliculasGeneros} + ' Enlaces'">0</span>
                 </div>
                 <p class="text-secondary mb-4">Asignación cruzada entre películas y géneros, especificando la marca de género principal.</p>
-                <a th:href="@{/aaron/peliculas-generos}" class="btn btn-theatrical mt-auto w-100">
+                <a th:href="@{/aaron/peliculas-generos}" class="btn btn-theatrical btn-theatrical-cyan mt-auto w-100">
                     Gestionar Relaciones Película-Género
                 </a>
             </div>
@@ -79,13 +79,13 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 
         <!-- 4. Películas - Personajes (N:M Cruzada) -->
         <div class="col-md-6">
-            <div class="card cine-card p-4 h-100 d-flex flex-column">
+            <div class="card cine-card cyan-accent p-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 class="theatrical-title mb-0">4. Películas - Personajes (N:M Cruzada)</h3>
-                    <span class="badge badge-lumiere fs-6" th:text="${totalPeliculasPersonajes} + ' Enlaces'">0</span>
+                    <h3 class="theatrical-title-cyan mb-0">4. Películas - Personajes (N:M Cruzada)</h3>
+                    <span class="badge badge-cyan fs-6" th:text="${totalPeliculasPersonajes} + ' Enlaces'">0</span>
                 </div>
                 <p class="text-secondary mb-4">Relación cruzada entre tus películas y los personajes del módulo de Manel con definición del papel.</p>
-                <a th:href="@{/aaron/peliculas-personajes}" class="btn btn-theatrical mt-auto w-100">
+                <a th:href="@{/aaron/peliculas-personajes}" class="btn btn-theatrical btn-theatrical-cyan mt-auto w-100">
                     Gestionar Reparto e Interpretación
                 </a>
             </div>
