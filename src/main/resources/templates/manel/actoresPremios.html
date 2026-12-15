@@ -1,0 +1,72 @@
+<!--
+@author: Manel Ortiz Queral
+Actores, Personajes, Actores-Personajes, Actores-Premios
+-->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Relación Actores - Premios (N:M Cruzada) - Manel Ortiz Queral</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/cine-aaron.css}" rel="stylesheet">
+</head>
+<body class="cine-theme py-4">
+<div class="container py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="theatrical-title display-6 fw-bold mb-1">Relación Actores - Premios (N:M Cruzada)</h2>
+            <p class="text-secondary mb-0">Vinculación cruzada con el módulo de Premios de Julio y atributo de cantidad</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/manel}" class="btn btn-theatrical">Volver al Panel</a>
+            <a th:href="@{/index.html}" class="btn btn-theatrical">Hub Lumière</a>
+        </div>
+    </div>
+
+    <div th:if="${mensajeOk}" class="alert alert-lumiere-ok p-3 mb-4" th:text="${mensajeOk}"></div>
+    <div th:if="${mensajeError}" class="alert alert-lumiere-err p-3 mb-4" th:text="${mensajeError}"></div>
+
+    <div class="mb-4">
+        <a th:href="@{/actores-premios/nueva}" class="btn btn-theatrical">
+            + Asociar Premio a Actor
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle table-cine">
+            <thead>
+            <tr>
+                <th>Actor (Módulo Manel)</th>
+                <th>Premio (Módulo Julio)</th>
+                <th>Atributo (Cantidad)</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${relaciones}">
+                <td class="fw-semibold text-white" th:text="${r.nombreActor}">Actor</td>
+                <td class="text-secondary" th:text="${r.nombrePremio}">Premio</td>
+                <td>
+                    <span class="badge badge-lumiere" th:text="${r.cantidad} + ' galardones'">1</span>
+                </td>
+                <td class="text-end">
+                    <div class="btn-group gap-1">
+                        <a th:href="@{/actores-premios/editar/{aId}/{pId}(aId=${r.actorId}, pId=${r.premioId})}"
+                           class="btn btn-theatrical btn-sm">Editar cantidad</a>
+                        <form th:action="@{/actores-premios/eliminar/{aId}/{pId}(aId=${r.actorId}, pId=${r.premioId})}"
+                              method="post" class="d-inline"
+                              onsubmit="return confirm('¿Desvincular este premio del actor?');">
+                            <button type="submit" class="btn btn-theatrical btn-theatrical-danger btn-sm">Eliminar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
