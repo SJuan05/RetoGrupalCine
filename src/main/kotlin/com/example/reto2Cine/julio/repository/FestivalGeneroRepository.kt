@@ -1,97 +1,94 @@
+/**
+ * @author: Julio Peris Mazuecos
+ * Festivales, Premios, Festivales-Géneros, Festivales-Premios
+ */
 package com.example.reto2Cine.julio.repository
 
 import com.example.reto2Cine.julio.model.FestivalGenero
-import com.example.reto2Cine.julio.model.FestivalGeneroDetalle
-import com.example.reto2Cine.julio.model.GeneroOpcion
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 
-/**
- * @author Julio Peris Mazuecos
- * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
- */
 @Repository
 class FestivalGeneroRepository(private val jdbcClient: JdbcClient) {
 
-    //Leer géneros de la tabla del compañero para el desplegable <select>
-    fun listarGeneros(): MutableList<GeneroOpcion> {
+    data class GeneroOpcion(val id: Int, val nombre: String)
+
+    fun listarGeneros(): List<GeneroOpcion> {
         val sql = "SELECT id, nombre FROM generos ORDER BY nombre ASC"
         return jdbcClient.sql(sql)
-            .query(GeneroOpcion::class.java)
+            .query { rs, _ -> GeneroOpcion(rs.getInt("id"), rs.getString("nombre") ?: "") }
             .list()
-            .filterNotNull()
-            .toMutableList()
     }
 
-    fun listarConJoin(): MutableList<FestivalGeneroDetalle> {
-        val sql = """
-            SELECT
-                fg.id_festival AS id_festival,
-                fg.id_genero AS id_genero,
-                f.nombre AS nombreFestival,
-                g.nombre AS nombreGenero,
-                fg.peso_programacion AS peso_programacion
+    fun findAll(): List<FestivalGenero> =
+        jdbcClient.sql("""
+            SELECT fg.id_festival, f.nombre AS nombre_festival,
+                   fg.id_genero, g.nombre AS nombre_genero,
+                   COALESCE(fg.peso_programacion, 0.0) AS peso_programacion
             FROM festivales_generos fg
             INNER JOIN festivales f ON fg.id_festival = f.id
             INNER JOIN generos g ON fg.id_genero = g.id
-            ORDER BY f.nombre ASC, g.nombre ASC
-        """.trimIndent()
+            ORDER BY f.nombre, g.nombre
+        """.trimIndent())
+            .query { rs, _ ->
+                FestivalGenero(
+                    festivalId = rs.getInt("id_festival"),
+                    generoId = rs.getInt("id_genero"),
+                    pesoProgramacion = rs.getDouble("peso_programacion"),
+                    nombreFestival = rs.getString("nombre_festival"),
+                    nombreGenero = rs.getString("nombre_genero")
+                )
+            }.list()
 
-        return jdbcClient.sql(sql)
-            .query(FestivalGeneroDetalle::class.java)
-            .list()
-            .filterNotNull()
-            .toMutableList()
-    }
+    fun findById(festivalId: Int, generoId: Int): FestivalGenero? =
+        jdbcClient.sql("""
+            SELECT fg.id_festival, f.nombre AS nombre_festival,
+                   fg.id_genero, g.nombre AS nombre_genero,
+                   COALESCE(fg.peso_programacion, 0.0) AS peso_programacion
+            FROM festivales_generos fg
+            INNER JOIN festivales f ON fg.id_festival = f.id
+            INNER JOIN generos g ON fg.id_genero = g.id
+            WHERE fg.id_festival = :festivalId AND fg.id_genero = :generoId
+        """.trimIndent())
+            .param("festivalId", festivalId)
+            .param("generoId", generoId)
+            .query { rs, _ ->
+                FestivalGenero(
+                    festivalId = rs.getInt("id_festival"),
+                    generoId = rs.getInt("id_genero"),
+                    pesoProgramacion = rs.getDouble("peso_programacion"),
+                    nombreFestival = rs.getString("nombre_festival"),
+                    nombreGenero = rs.getString("nombre_genero")
+                )
+            }.optional().orElse(null)
 
-    fun buscarPorIds(idFestival: Int, idGenero: Int): FestivalGenero? {
-        val sql = """
-            SELECT id_festival, id_genero, peso_programacion
-            FROM festivales_generos
-            WHERE id_festival = :idFestival AND id_genero = :idGenero
-        """.trimIndent()
-
-        return jdbcClient.sql(sql)
-            .param("idFestival", idFestival)
-            .param("idGenero", idGenero)
-            .query(FestivalGenero::class.java)
-            .optional()
-            .orElse(null)
-    }
-
-    fun crear(fg: FestivalGenero): Int {
-        val sql = """
+    fun save(rel: FestivalGenero) {
+        jdbcClient.sql("""
             INSERT INTO festivales_generos (id_festival, id_genero, peso_programacion)
-            VALUES (:idFestival, :idGenero, :pesoProgramacion)
-        """.trimIndent()
-
-        return jdbcClient.sql(sql)
-            .param("idFestival", fg.id_festival)
-            .param("idGenero", fg.id_genero)
-            .param("pesoProgramacion", fg.peso_programacion)
+            VALUES (:festivalId, :generoId, :pesoProgramacion)
+        """.trimIndent())
+            .param("festivalId", rel.festivalId)
+            .param("generoId", rel.generoId)
+            .param("pesoProgramacion", rel.pesoProgramacion)
             .update()
     }
 
-    //Modificar SOLO el atributo propio (peso_programacion), nunca los IDs relacionados
-    fun actualizarAtributo(fg: FestivalGenero): Int {
-        val sql = """
+    fun updateAtributo(rel: FestivalGenero) {
+        jdbcClient.sql("""
             UPDATE festivales_generos
             SET peso_programacion = :pesoProgramacion
-            WHERE id_festival = :idFestival AND id_genero = :idGenero
-        """.trimIndent()
-
-        return jdbcClient.sql(sql)
-            .param("pesoProgramacion", fg.peso_programacion)
-            .param("idFestival", fg.id_festival)
-            .param("idGenero", fg.id_genero)
+            WHERE id_festival = :festivalId AND id_genero = :generoId
+        """.trimIndent())
+            .param("festivalId", rel.festivalId)
+            .param("generoId", rel.generoId)
+            .param("pesoProgramacion", rel.pesoProgramacion)
             .update()
     }
 
-    fun borrarPorIds(idFestival: Int, idGenero: Int): Int {
-        val sql = "DELETE FROM festivales_generos WHERE id_festival = :idFestival AND id_genero = :idGenero"
-        return jdbcClient.sql(sql)
-            .param("idFestival", idFestival)
-            .param("idGenero", idGenero)
+    fun delete(festivalId: Int, generoId: Int) {
+        jdbcClient.sql("DELETE FROM festivales_generos WHERE id_festival = :festivalId AND id_genero = :generoId")
+            .param("festivalId", festivalId)
+            .param("generoId", generoId)
             .update()
     }
 }

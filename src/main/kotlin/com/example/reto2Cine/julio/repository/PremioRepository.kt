@@ -1,95 +1,99 @@
+/**
+ * @author: Julio Peris Mazuecos
+ * Festivales, Premios, Festivales-Géneros, Festivales-Premios
+ */
 package com.example.reto2Cine.julio.repository
 
 import com.example.reto2Cine.julio.model.Premio
-import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
-import java.nio.file.Files
-import java.nio.file.Path
 
-/**
- * @author Julio Peris Mazuecos
- * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
- */
 @Repository
 class PremioRepository(private val jdbcClient: JdbcClient) {
 
-    private val rutaCsv: Path = Path.of("src/main/resources/data/premios.csv")
+    fun findAll(): List<Premio> =
+        jdbcClient.sql("SELECT id, nombre, categoria, COALESCE(dotacion, 0.0) AS dotacion, organizador, COALESCE(foto, 'palma_oro.webp') AS foto FROM premios ORDER BY id")
+            .query { rs, _ ->
+                Premio(
+                    id = rs.getInt("id"),
+                    nombre = rs.getString("nombre") ?: "",
+                    categoria = rs.getString("categoria") ?: "",
+                    dotacion = rs.getDouble("dotacion"),
+                    organizador = rs.getString("organizador") ?: "",
+                    foto = rs.getString("foto") ?: ""
+                )
+            }.list()
 
-    fun leerPremios(): MutableList<Premio> {
-        val sql = "SELECT id, nombre, categoria, dotacion, organizador, foto FROM premios ORDER BY id ASC"
-        return jdbcClient.sql(sql)
-            .query(Premio::class.java)
-            .list()
-            .filterNotNull()
-            .toMutableList()
-    }
-
-    fun buscarPorID(id: Int): Premio? {
-        val sql = "SELECT id, nombre, categoria, dotacion, organizador, foto FROM premios WHERE id = :id"
-        return jdbcClient.sql(sql)
+    fun findById(id: Int): Premio? =
+        jdbcClient.sql("SELECT id, nombre, categoria, COALESCE(dotacion, 0.0) AS dotacion, organizador, COALESCE(foto, 'palma_oro.webp') AS foto FROM premios WHERE id = :id")
             .param("id", id)
-            .query(Premio::class.java)
-            .optional()
-            .orElse(null)
-    }
+            .query { rs, _ ->
+                Premio(
+                    id = rs.getInt("id"),
+                    nombre = rs.getString("nombre") ?: "",
+                    categoria = rs.getString("categoria") ?: "",
+                    dotacion = rs.getDouble("dotacion"),
+                    organizador = rs.getString("organizador") ?: "",
+                    foto = rs.getString("foto") ?: ""
+                )
+            }.optional().orElse(null)
 
-    fun crear(premio: Premio): Int {
-        val sql = """
-            INSERT INTO premios (nombre, categoria, dotacion, organizador, foto)
-            VALUES (:nombre, :categoria, :dotacion, :organizador, :foto)
-        """.trimIndent()
-
-        return jdbcClient.sql(sql)
-            .param("nombre", premio.nombre)
-            .param("categoria", premio.categoria)
-            .param("dotacion", premio.dotacion)
-            .param("organizador", premio.organizador)
-            .param("foto", premio.foto)
-            .update()
-    }
-
-    fun actualizar(premio: Premio): Int {
-        val sql = """
-            UPDATE premios
-            SET nombre = :nombre, categoria = :categoria, dotacion = :dotacion,
-                organizador = :organizador, foto = :foto
-            WHERE id = :id
-        """.trimIndent()
-
-        return jdbcClient.sql(sql)
-            .param("nombre", premio.nombre)
-            .param("categoria", premio.categoria)
-            .param("dotacion", premio.dotacion)
-            .param("organizador", premio.organizador)
-            .param("foto", premio.foto)
-            .param("id", premio.id)
-            .update()
-    }
-
-    fun borrarPorId(id: Int): Int {
-        val sql = "DELETE FROM premios WHERE id = :id"
-        return jdbcClient.sql(sql)
-            .param("id", id)
-            .update()
-    }
-
-    fun leerDesdeCsv(): List<Premio> {
-        if (!Files.exists(rutaCsv)) return emptyList()
-        val filas = csvReader { delimiter = ';' }.readAllWithHeader(rutaCsv.toFile())
-        return filas.map { fila ->
-            Premio(
-                id = fila["id"]?.toIntOrNull() ?: 0,
-                nombre = fila["nombre"] ?: "",
-                categoria = fila["categoria"] ?: "",
-                dotacion = fila["dotacion"]?.toDoubleOrNull() ?: 0.0,
-                organizador = fila["organizador"] ?: "",
-                foto = fila["foto"] ?: ""
-            )
+    fun save(premio: Premio) {
+        if (premio.id != null) {
+            jdbcClient.sql("""
+                INSERT INTO premios (id, nombre, categoria, dotacion, organizador, foto)
+                VALUES (:id, :nombre, :categoria, :dotacion, :organizador, :foto)
+            """.trimIndent())
+                .param("id", premio.id)
+                .param("nombre", premio.nombre)
+                .param("categoria", premio.categoria)
+                .param("dotacion", premio.dotacion)
+                .param("organizador", premio.organizador)
+                .param("foto", premio.foto)
+                .update()
+        } else {
+            jdbcClient.sql("""
+                INSERT INTO premios (nombre, categoria, dotacion, organizador, foto)
+                VALUES (:nombre, :categoria, :dotacion, :organizador, :foto)
+            """.trimIndent())
+                .param("nombre", premio.nombre)
+                .param("categoria", premio.categoria)
+                .param("dotacion", premio.dotacion)
+                .param("organizador", premio.organizador)
+                .param("foto", premio.foto)
+                .update()
         }
     }
 
-    fun borrarTodos(): Int {
-        return jdbcClient.sql("DELETE FROM premios").update()
+    fun update(premio: Premio) {
+        jdbcClient.sql("""
+            UPDATE premios
+            SET nombre = :nombre,
+                categoria = :categoria,
+                dotacion = :dotacion,
+                organizador = :organizador,
+                foto = :foto
+            WHERE id = :id
+        """.trimIndent())
+            .param("id", premio.id)
+            .param("nombre", premio.nombre)
+            .param("categoria", premio.categoria)
+            .param("dotacion", premio.dotacion)
+            .param("organizador", premio.organizador)
+            .param("foto", premio.foto)
+            .update()
+    }
+
+    fun deleteById(id: Int) {
+        jdbcClient.sql("PRAGMA foreign_keys = ON").update()
+        jdbcClient.sql("DELETE FROM festivales_premios WHERE id_premio = :id").param("id", id).update()
+        jdbcClient.sql("DELETE FROM premios WHERE id = :id").param("id", id).update()
+    }
+
+    fun deleteAllClean() {
+        jdbcClient.sql("PRAGMA foreign_keys = ON").update()
+        jdbcClient.sql("DELETE FROM festivales_premios").update()
+        jdbcClient.sql("DELETE FROM premios").update()
+        jdbcClient.sql("DELETE FROM sqlite_sequence WHERE name = 'premios'").update()
     }
 }

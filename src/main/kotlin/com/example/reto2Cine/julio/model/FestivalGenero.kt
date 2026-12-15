@@ -1,10 +1,13 @@
-package com.example.reto2Cine.julio.model
 /**
- * @author Julio Peris Mazuecos
- * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+ * @author: Julio Peris Mazuecos
+ * Festivales, Premios, Festivales-Géneros, Festivales-Premios
  */
+package com.example.reto2Cine.julio.model
+
 data class FestivalGenero(
-    var id_festival: Int = 0,
-    var id_genero: Int = 0,
-    var peso_programacion: Double = 0.0
+    var festivalId: Int = 0,
+    var generoId: Int = 0,
+    var pesoProgramacion: Double = 0.0,
+    val nombreFestival: String = "",
+    val nombreGenero: String = ""
 )

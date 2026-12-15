@@ -1,82 +1,106 @@
+/**
+ * @author: Julio Peris Mazuecos
+ * Festivales, Premios, Festivales-Géneros, Festivales-Premios
+ */
 package com.example.reto2Cine.julio.controller
 
 import com.example.reto2Cine.julio.model.Festival
+import com.example.reto2Cine.julio.service.FestivalGeneroService
+import com.example.reto2Cine.julio.service.FestivalPremioService
 import com.example.reto2Cine.julio.service.FestivalService
+import com.example.reto2Cine.julio.service.PremioService
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
 
-/**
- * @author Julio Peris Mazuecos
- * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
- */
 @Controller
-class FestivalController(private val festivalService: FestivalService) {
+class FestivalController(
+    private val service: FestivalService,
+    private val premioService: PremioService,
+    private val festivalGeneroService: FestivalGeneroService,
+    private val festivalPremioService: FestivalPremioService
+) {
 
-    //LISTAR
+    @GetMapping("/julio")
+    fun panelJulio(model: Model): String {
+        model.addAttribute("totalFestivales", service.listarTodas().size)
+        model.addAttribute("totalPremios", premioService.listarTodas().size)
+        model.addAttribute("totalFestivalesGeneros", festivalGeneroService.listarTodas().size)
+        model.addAttribute("totalFestivalesPremios", festivalPremioService.listarTodas().size)
+        return "julio/panelJulio"
+    }
+
+    @GetMapping("/julio/informe-pdf")
+    fun descargarPdf(): ResponseEntity<ByteArray> =
+        ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=informe_julio.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(service.generarInformePdf())
+
     @GetMapping("/festivales")
-    fun listarFestivales(model: Model): String {
-        model.addAttribute("festivales", festivalService.listar())
+    fun listar(model: Model): String {
+        model.addAttribute("festivales", service.listarTodas())
         return "julio/festivales"
     }
 
-    //DETALLE
     @GetMapping("/festival/{id}")
-    fun verFestival(@PathVariable id: Int, model: Model): String {
-        val festival = festivalService.buscar(id) ?: return "julio/errorFestival"
+    fun detalle(@PathVariable id: Int, model: Model): String {
+        val festival = service.buscarPorId(id) ?: run {
+            model.addAttribute("mensajeError", "No existe el festival con ID $id.")
+            return "julio/errorFestival"
+        }
         model.addAttribute("festival", festival)
         return "julio/detalleFestival"
     }
 
-    //FORMULARIO NUEVO FESTIVAL
     @GetMapping("/festivales/nuevo")
-    fun nuevoFestival(model: Model): String {
+    fun nueva(model: Model): String {
         model.addAttribute("festival", Festival())
-        model.addAttribute("titulo", "Nuevo Festival")
+        model.addAttribute("esEdicion", false)
         return "julio/formFestival"
     }
 
-    //FORMULARIO EDITAR FESTIVAL
     @GetMapping("/festivales/editar/{id}")
-    fun editarFestival(@PathVariable id: Int, model: Model): String {
-        val festival = festivalService.buscar(id) ?: return "redirect:/festivales"
+    fun editar(@PathVariable id: Int, model: Model): String {
+        val festival = service.buscarPorId(id) ?: run {
+            model.addAttribute("mensajeError", "No existe el festival con ID $id.")
+            return "julio/errorFestival"
+        }
         model.addAttribute("festival", festival)
-        model.addAttribute("titulo", "Editar Festival")
+        model.addAttribute("esEdicion", true)
         return "julio/formFestival"
     }
 
-    //GUARDADO (Crear o Editar con patrón PRG)
     @PostMapping("/festivales/guardar")
-    fun guardarFestival(@ModelAttribute festival: Festival): String {
-        festivalService.guardar(festival)
+    fun guardar(@ModelAttribute festival: Festival, redirectAttributes: RedirectAttributes): String {
+        service.guardar(festival)
+        redirectAttributes.addFlashAttribute("mensajeOk", "Festival guardado correctamente.")
         return "redirect:/festivales"
     }
 
-    //BORRADO
-    @GetMapping("/festivales/borrar/{id}")
-    fun borrarFestival(@PathVariable id: Int): String {
-        festivalService.borrar(id)
+    @PostMapping("/festivales/eliminar/{id}")
+    fun eliminar(@PathVariable id: Int, redirectAttributes: RedirectAttributes): String {
+        service.eliminar(id)
+        redirectAttributes.addFlashAttribute("mensajeOk", "Festival eliminado correctamente.")
         return "redirect:/festivales"
     }
 
-    //IMPORTAR DESDE CSV (solo si la tabla está vacía)
     @PostMapping("/festivales/importar")
-    fun importarCsv(redirectAttributes: RedirectAttributes): String {
-        val importado = festivalService.importarCsv()
-        if (importado) {
-            redirectAttributes.addFlashAttribute("mensaje", "Festivales importados correctamente desde festivales.csv.")
-        } else {
-            redirectAttributes.addFlashAttribute("alerta", "La tabla ya contiene datos. Usa 'Reimportar' si deseas sobrescribirlos.")
+    fun importar(redirectAttributes: RedirectAttributes): String {
+        return try {
+            val n = service.importarDesdeCsv()
+            redirectAttributes.addFlashAttribute("mensajeOk", "Importados $n festivales desde festivales.csv.")
+            "redirect:/festivales"
+        } catch (e: Exception) {
+            redirectAttributes.addFlashAttribute("mensajeError", "Error al importar CSV: ${e.message}")
+            "redirect:/festivales"
         }
-        return "redirect:/festivales"
-    }
-
-    //REIMPORTAR DESDE CSV (borra y recarga desde cero)
-    @PostMapping("/festivales/reimportar")
-    fun reimportarCsv(redirectAttributes: RedirectAttributes): String {
-        festivalService.reimportarCsv()
-        redirectAttributes.addFlashAttribute("mensaje", "Datos reimportados limpiamente desde festivales.csv.")
-        return "redirect:/festivales"
     }
 }

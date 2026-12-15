@@ -1,38 +1,47 @@
+/**
+ * @author: Julio Peris Mazuecos
+ * Festivales, Premios, Festivales-Géneros, Festivales-Premios
+ */
 package com.example.reto2Cine.julio.service
 
 import com.example.reto2Cine.julio.model.FestivalGenero
-import com.example.reto2Cine.julio.model.FestivalGeneroDetalle
-import com.example.reto2Cine.julio.model.GeneroOpcion
 import com.example.reto2Cine.julio.repository.FestivalGeneroRepository
 import org.springframework.stereotype.Service
 
-/**
- * @author Julio Peris Mazuecos
- * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
- */
 @Service
 class FestivalGeneroService(private val repository: FestivalGeneroRepository) {
 
-    fun listarGeneros(): MutableList<GeneroOpcion> = repository.listarGeneros()
+    fun listarTodas(): List<FestivalGenero> = repository.findAll()
+    fun listar(): List<FestivalGenero> = listarTodas()
 
-    fun listar(): MutableList<FestivalGeneroDetalle> = repository.listarConJoin()
+    fun listarGeneros() = repository.listarGeneros()
 
-    fun buscar(idFestival: Int, idGenero: Int): FestivalGenero? =
-        repository.buscarPorIds(idFestival, idGenero)
+    fun buscarPorId(festivalId: Int, generoId: Int): FestivalGenero? =
+        repository.findById(festivalId, generoId)
+    fun buscar(festivalId: Int, generoId: Int): FestivalGenero? = buscarPorId(festivalId, generoId)
 
-    fun crear(fg: FestivalGenero): Boolean {
-        if (repository.buscarPorIds(fg.id_festival, fg.id_genero) != null) {
-            return false
+    fun guardar(rel: FestivalGenero, esEdicion: Boolean) {
+        if (esEdicion) {
+            repository.updateAtributo(rel)
+        } else {
+            if (repository.findById(rel.festivalId, rel.generoId) != null) {
+                throw IllegalArgumentException("Ese género ya está asignado a ese festival.")
+            }
+            repository.save(rel)
         }
-        repository.crear(fg)
-        return true
     }
 
-    fun actualizarAtributo(fg: FestivalGenero) {
-        repository.actualizarAtributo(fg)
+    fun crear(rel: FestivalGenero): Boolean {
+        return try {
+            guardar(rel, false)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
-    fun borrar(idFestival: Int, idGenero: Int) {
-        repository.borrarPorIds(idFestival, idGenero)
-    }
+    fun actualizarAtributo(rel: FestivalGenero) = guardar(rel, true)
+
+    fun eliminar(festivalId: Int, generoId: Int) = repository.delete(festivalId, generoId)
+    fun borrar(festivalId: Int, generoId: Int) = eliminar(festivalId, generoId)
 }

@@ -1,110 +1,24 @@
+<!--
+@author: Julio Peris Mazuecos
+Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+-->
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Premio no encontrado</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
-    <!--
-     @author Julio Peris Mazuecos
-     Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
-    -->
-    <style>
-        body {
-            background-color: #050505;
-            background-image: radial-gradient(circle at top center, #3a0000 0%, #050505 80%);
-            color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            min-height: 100vh;
-        }
-        .theatrical-header {
-            font-family: 'Playfair Display', serif;
-            color: #d4af37;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-        }
-        .card-theatrical {
-            background: #141414 !important;
-            color: #f8f9fa;
-            border: 1px solid #d4af37;
-            border-radius: 8px;
-        }
-        .card-theatrical-header {
-            background-color: #0a0a0a !important;
-            color: #d4af37 !important;
-            border-bottom: 2px solid #d4af37;
-            font-family: 'Playfair Display', serif;
-        }
-        .table-theatrical {
-            background: #141414 !important;
-            color: #f8f9fa;
-            border: 1px solid #d4af37;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        .table-theatrical th {
-            background-color: #0a0a0a !important;
-            color: #d4af37 !important;
-            border-bottom: 2px solid #d4af37;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.85rem;
-        }
-        .table-theatrical td {
-            background-color: transparent !important;
-            color: #e0e0e0 !important;
-            border-color: rgba(212, 175, 55, 0.15) !important;
-            vertical-align: middle;
-        }
-        .table-hover tbody tr:hover td {
-            background-color: rgba(212, 175, 55, 0.05) !important;
-        }
-        .form-control-theatrical, .form-select-theatrical {
-            background-color: #0d0d0d !important;
-            color: #f8f9fa !important;
-            border: 1px solid rgba(212, 175, 55, 0.45) !important;
-        }
-        .form-control-theatrical:focus, .form-select-theatrical:focus {
-            border-color: #d4af37 !important;
-            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3) !important;
-        }
-        .form-control-theatrical:disabled {
-            background-color: #1c1c1c !important;
-            color: #adb5bd !important;
-        }
-        .btn-theatrical {
-            background-color: transparent;
-            color: #d4af37;
-            border: 1px solid #d4af37;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            padding: 6px 14px;
-            transition: all 0.3s ease;
-        }
-        .btn-theatrical:hover {
-            background-color: #d4af37;
-            color: #050505;
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
-        }
-        .btn-theatrical-light {
-            border-color: #6c757d;
-            color: #adb5bd;
-        }
-        .btn-theatrical-light:hover {
-            background-color: #6c757d;
-            color: #fff;
-            box-shadow: none;
-        }
-    </style>
+    <title>Aviso - Módulo Julio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/cine-aaron.css}" rel="stylesheet">
 </head>
-<body>
-<div class="container py-5 text-center" style="max-width: 520px;">
-    <div class="card card-theatrical p-4 shadow-lg">
-        <h3 class="theatrical-header mb-3">Premio no encontrado</h3>
-        <p class="text-light mb-4">El premio solicitado no existe en la base de datos.</p>
-        <div>
-            <a th:href="@{/premios}" class="btn btn-theatrical">← Volver al Catálogo</a>
+<body class="cine-theme d-flex align-items-center justify-content-center min-vh-100 py-5">
+<div class="container">
+    <div class="card cine-card p-4 mx-auto text-center" style="max-width: 520px; border-color: #ff5252;">
+        <h3 class="text-danger fw-bold mb-3" style="font-family: 'Playfair Display', serif;">Incidencia Cinematográfica</h3>
+        <p class="text-secondary mb-4 fs-6" th:text="${mensajeError}">No se ha podido procesar la solicitud o el registro no existe.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a th:href="@{/julio}" class="btn btn-theatrical">Volver al Panel</a>
+            <a th:href="@{/index.html}" class="btn btn-theatrical">Hub Lumière</a>
         </div>
     </div>
 </div>

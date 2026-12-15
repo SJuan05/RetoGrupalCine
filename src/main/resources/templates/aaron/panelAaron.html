@@ -6,58 +6,92 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Panel Aarón - Reto2Cine</title>
+    <title>Panel de Gestión Cinematográfica - Aarón García Juan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/cine-aaron.css}" rel="stylesheet">
 </head>
-<body class="bg-dark text-light">
-<nav class="navbar navbar-dark bg-black border-bottom border-warning px-4 py-3 mb-4">
-    <div class="container d-flex justify-content-between">
-        <span class="navbar-brand text-warning fw-bold">Panel de Aarón García Juan</span>
-        <a th:href="@{/index.html}" class="btn btn-outline-light btn-sm">Volver al inicio</a>
+<body class="cine-theme d-flex flex-column">
+
+<nav class="navbar cine-navbar px-4 py-3 mb-5">
+    <div class="container d-flex justify-content-between align-items-center">
+        <span class="navbar-brand theatrical-title fs-3 fw-bold mb-0">Módulo Cinematográfico</span>
+        <a th:href="@{/index.html}" class="btn btn-theatrical">
+            ‹ Volver al Hub Lumière
+        </a>
     </div>
 </nav>
 
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container my-auto pb-5">
+    <div class="d-flex justify-content-between align-items-end mb-5 border-bottom border-secondary pb-3">
         <div>
-            <h2 class="fw-bold mb-0">Gestión Cinematográfica</h2>
-            <p class="text-secondary mb-0">CRUD de Películas, Géneros y relaciones N:M</p>
+            <span class="badge badge-lumiere mb-2">Desarrollado por Aarón García Juan</span>
+            <h1 class="display-5 theatrical-title fw-bold mb-1">Panel de Gestión Cinematográfica</h1>
+            <p class="text-secondary mb-0">Administración de Películas, Géneros, Elenco e Informes PDF</p>
         </div>
-        <a th:href="@{/aaron/informe-pdf}" target="_blank" class="btn btn-danger fw-semibold">
+        <a th:href="@{/aaron/informe-pdf}" target="_blank" class="btn btn-theatrical py-2 px-4">
             Generar Informe PDF (OpenPDF)
         </a>
     </div>
 
     <div class="row g-4">
+        <!-- 1. Películas -->
         <div class="col-md-6">
-            <div class="card bg-secondary bg-opacity-25 border-warning text-light p-4 h-100">
-                <h4 class="text-warning">1. Películas <span class="badge bg-warning text-dark" th:text="${totalPeliculas}">0</span></h4>
-                <p class="text-light-emphasis">Tabla primaria: importar CSV, listar, detalle con foto, crear, modificar y borrar.</p>
-                <a th:href="@{/aaron/peliculas}" class="btn btn-warning fw-semibold mt-auto">Gestionar Películas</a>
+            <div class="card cine-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="theatrical-title mb-0">1. Películas</h3>
+                    <span class="badge badge-lumiere fs-6" th:text="${totalPeliculas} + ' Películas'">0</span>
+                </div>
+                <p class="text-secondary mb-4">Catálogo de largometrajes, directores, calificaciones, carátulas e importación CSV.</p>
+                <a th:href="@{/aaron/peliculas}" class="btn btn-theatrical mt-auto w-100">
+                    Gestionar Catálogo de Películas
+                </a>
             </div>
         </div>
+
+        <!-- 2. Géneros -->
         <div class="col-md-6">
-            <div class="card bg-secondary bg-opacity-25 border-warning text-light p-4 h-100">
-                <h4 class="text-warning">2. Géneros <span class="badge bg-warning text-dark" th:text="${totalGeneros}">0</span></h4>
-                <p class="text-light-emphasis">Tabla secundaria: importar CSV, listar, detalle con foto, crear, modificar y borrar.</p>
-                <a th:href="@{/aaron/generos}" class="btn btn-warning fw-semibold mt-auto">Gestionar Géneros</a>
+            <div class="card cine-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="theatrical-title mb-0">2. Géneros</h3>
+                    <span class="badge badge-lumiere fs-6" th:text="${totalGeneros} + ' Géneros'">0</span>
+                </div>
+                <p class="text-secondary mb-4">Clasificación cinematográfica, índices de popularidad e importación CSV.</p>
+                <a th:href="@{/aaron/generos}" class="btn btn-theatrical mt-auto w-100">
+                    Gestionar Géneros
+                </a>
             </div>
         </div>
+
+        <!-- 3. Películas - Géneros (N:M) -->
         <div class="col-md-6">
-            <div class="card bg-secondary bg-opacity-25 border-info text-light p-4 h-100">
-                <h4 class="text-info">3. Películas - Géneros (N:M) <span class="badge bg-info text-dark" th:text="${totalPeliculasGeneros}">0</span></h4>
-                <p class="text-light-emphasis">Relación interna: asignación mediante desplegables y marca de género principal.</p>
-                <a th:href="@{/aaron/peliculas-generos}" class="btn btn-info fw-semibold mt-auto">Gestionar Películas - Géneros</a>
+            <div class="card cine-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="theatrical-title mb-0">3. Películas - Géneros (N:M)</h3>
+                    <span class="badge badge-lumiere fs-6" th:text="${totalPeliculasGeneros} + ' Enlaces'">0</span>
+                </div>
+                <p class="text-secondary mb-4">Asignación cruzada entre películas y géneros, especificando la marca de género principal.</p>
+                <a th:href="@{/aaron/peliculas-generos}" class="btn btn-theatrical mt-auto w-100">
+                    Gestionar Relaciones Película-Género
+                </a>
             </div>
         </div>
+
+        <!-- 4. Películas - Personajes (N:M Cruzada) -->
         <div class="col-md-6">
-            <div class="card bg-secondary bg-opacity-25 border-success text-light p-4 h-100">
-                <h4 class="text-success">4. Películas - Personajes (N:M) <span class="badge bg-success" th:text="${totalPeliculasPersonajes}">0</span></h4>
-                <p class="text-light-emphasis">Relación cruzada con los personajes del módulo de Manel.</p>
-                <a th:href="@{/aaron/peliculas-personajes}" class="btn btn-success fw-semibold mt-auto">Gestionar Películas - Personajes</a>
+            <div class="card cine-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="theatrical-title mb-0">4. Películas - Personajes (N:M Cruzada)</h3>
+                    <span class="badge badge-lumiere fs-6" th:text="${totalPeliculasPersonajes} + ' Enlaces'">0</span>
+                </div>
+                <p class="text-secondary mb-4">Relación cruzada entre tus películas y los personajes del módulo de Manel con definición del papel.</p>
+                <a th:href="@{/aaron/peliculas-personajes}" class="btn btn-theatrical mt-auto w-100">
+                    Gestionar Reparto e Interpretación
+                </a>
             </div>
         </div>
     </div>
 </div>
+
 </body>
 </html>

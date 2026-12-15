@@ -1,10 +1,13 @@
-package com.example.reto2Cine.manel.model
 /**
- * @author Manel Ortiz Queral
- * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+ * @author: Manel Ortiz Queral
+ * Actores, Personajes, Actores-Personajes, Actores-Premios
  */
-data class ActorPersonaje (
-    var id_personaje: Int,
-    var id_actor: Int,
-    var anyo: Int
+package com.example.reto2Cine.manel.model
+
+data class ActorPersonaje(
+    var actorId: Int = 0,
+    var personajeId: Int = 0,
+    var anyo: Int = 2026,
+    val nombreActor: String = "",
+    val nombrePersonaje: String = ""
 )

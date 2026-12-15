@@ -1,54 +1,45 @@
+/**
+ * @author: Julio Peris Mazuecos
+ * Festivales, Premios, Festivales-Géneros, Festivales-Premios
+ */
 package com.example.reto2Cine.julio.service
 
 import com.example.reto2Cine.julio.model.FestivalPremio
-import com.example.reto2Cine.julio.model.FestivalPremioDetalle
 import com.example.reto2Cine.julio.repository.FestivalPremioRepository
-import com.example.reto2Cine.julio.repository.FestivalRepository
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 
-/**
- * @author Julio Peris Mazuecos
- * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
- */
 @Service
-class FestivalPremioService(
-    private val repository: FestivalPremioRepository,
-    private val festivalRepository: FestivalRepository
-) {
+class FestivalPremioService(private val repository: FestivalPremioRepository) {
 
-    fun listar(): MutableList<FestivalPremioDetalle> = repository.listarConJoin()
+    fun listarTodas(): List<FestivalPremio> = repository.findAll()
+    fun listar(): List<FestivalPremio> = listarTodas()
 
-    fun buscar(idFestival: Int, idPremio: Int): FestivalPremio? =
-        repository.buscarPorIds(idFestival, idPremio)
+    fun buscarPorId(festivalId: Int, premioId: Int): FestivalPremio? =
+        repository.findById(festivalId, premioId)
+    fun buscar(festivalId: Int, premioId: Int): FestivalPremio? = buscarPorId(festivalId, premioId)
 
-    @Transactional
-    fun crear(fp: FestivalPremio): Boolean {
-        // Evitamos duplicar la misma combinación (id_festival, id_premio)
-        if (repository.buscarPorIds(fp.id_festival, fp.id_premio) != null) {
-            return false
+    fun guardar(rel: FestivalPremio, esEdicion: Boolean) {
+        if (esEdicion) {
+            repository.updateAtributo(rel)
+        } else {
+            if (repository.findById(rel.festivalId, rel.premioId) != null) {
+                throw IllegalArgumentException("Ese premio ya está asignado a ese festival.")
+            }
+            repository.save(rel)
         }
-        repository.crear(fp)
-        recalcularDotacionFestival(fp.id_festival)
-        return true
     }
 
-    fun actualizarAtributo(fp: FestivalPremio) {
-        repository.actualizarAtributo(fp)
+    fun crear(rel: FestivalPremio): Boolean {
+        return try {
+            guardar(rel, false)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
-    @Transactional
-    fun borrar(idFestival: Int, idPremio: Int) {
-        repository.borrarPorIds(idFestival, idPremio)
-        recalcularDotacionFestival(idFestival)
-    }
+    fun actualizarAtributo(rel: FestivalPremio) = guardar(rel, true)
 
-    // Actualiza el atributo derivado dotacion_acumulada del festival
-    private fun recalcularDotacionFestival(idFestival: Int) {
-        val festival = festivalRepository.buscarPorID(idFestival) ?: return
-        val totalDotacion = repository.listarConJoin()
-            .filter { it.id_festival == idFestival }
-            .sumOf { it.dotacion }
-        festivalRepository.actualizar(festival.copy(dotacion_acumulada = totalDotacion))
-    }
+    fun eliminar(festivalId: Int, premioId: Int) = repository.delete(festivalId, premioId)
+    fun borrar(festivalId: Int, premioId: Int) = eliminar(festivalId, premioId)
 }

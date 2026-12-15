@@ -1,63 +1,198 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
 :root {
-    --cine-bg: #0f172a;
-    --cine-card: #1e293b;
-    --cine-accent: #f59e0b;
-    --cine-accent-hover: #d97706;
-    --cine-text: #f8fafc;
-    --cine-muted: #94a3b8;
+    --lumiere-bg: #050505;
+    --lumiere-card-bg: linear-gradient(145deg, #141414, #0a0a0a);
+    --lumiere-gold: #d4af37;
+    --lumiere-gold-hover: #f3e5ab;
+    --lumiere-gold-glow: rgba(212, 175, 55, 0.25);
+    --lumiere-cyan: #38bdf8;
+    --lumiere-cyan-glow: rgba(56, 189, 248, 0.25);
+    --lumiere-dark-card: #0d0d0d;
+    --lumiere-border: #262626;
+    --lumiere-text-light: #f8f9fa;
+    --lumiere-text-muted: #a3a3a3;
 }
 
 body.cine-theme {
-    background-color: var(--cine-bg);
-    color: var(--cine-text);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--lumiere-bg);
+    background-image: radial-gradient(circle at top center, #220022 0%, #050505 80%);
+    color: var(--lumiere-text-light);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+.theatrical-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--lumiere-gold);
+    text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.theatrical-title-cyan {
+    font-family: 'Playfair Display', serif;
+    color: var(--lumiere-cyan);
+    text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.9);
 }
 
 .cine-navbar {
-    background: linear-gradient(90deg, #020617 0%, #1e293b 100%);
-    border-bottom: 2px solid var(--cine-accent);
+    background: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--lumiere-gold);
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(212, 175, 55, 0.15);
 }
 
 .cine-card {
-    background-color: var(--cine-card);
-    border: 1px solid #334155;
+    background: var(--lumiere-card-bg);
+    border: 1px solid var(--lumiere-gold);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 20px var(--lumiere-gold-glow);
     border-radius: 14px;
-    transition: transform 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .cine-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--cine-accent);
+    transform: translateY(-5px);
+    border-color: #f3e5ab;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(212, 175, 55, 0.35);
 }
 
-.btn-cine {
-    background-color: var(--cine-accent);
-    color: #0f172a;
-    font-weight: 600;
-    border: none;
+.cine-card.cyan-accent {
+    border-color: var(--lumiere-cyan);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 20px var(--lumiere-cyan-glow);
 }
 
-.btn-cine:hover {
-    background-color: var(--cine-accent-hover);
-    color: #0f172a;
+.cine-card.cyan-accent:hover {
+    border-color: #7dd3fc;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(56, 189, 248, 0.35);
+}
+
+.btn-theatrical {
+    background-color: transparent;
+    color: var(--lumiere-gold);
+    border: 1px solid var(--lumiere-gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-theatrical:hover {
+    background-color: var(--lumiere-gold);
+    color: #050505;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+}
+
+.btn-theatrical-cyan {
+    color: var(--lumiere-cyan);
+    border-color: var(--lumiere-cyan);
+}
+
+.btn-theatrical-cyan:hover {
+    background-color: var(--lumiere-cyan);
+    color: #050505;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+}
+
+.btn-theatrical-danger {
+    color: #ff5252;
+    border: 1px solid #ff5252;
+    background: transparent;
+}
+
+.btn-theatrical-danger:hover {
+    background-color: #ff5252;
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(255, 82, 82, 0.5);
 }
 
 .table-cine {
-    background-color: var(--cine-card);
-    color: var(--cine-text);
-    border-radius: 10px;
+    background: #0d0d0d;
+    color: #e5e5e5;
+    border: 1px solid #262626;
+    border-radius: 12px;
     overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
 }
 
 .table-cine thead {
-    background-color: #020617;
-    color: var(--cine-accent);
+    background: linear-gradient(180deg, #1f1a0e 0%, #0d0d0d 100%);
+    border-bottom: 2px solid var(--lumiere-gold);
+}
+
+.table-cine thead th {
+    color: var(--lumiere-gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    padding: 14px 16px;
+}
+
+.table-cine tbody tr {
+    border-bottom: 1px solid #1a1a1a;
+    transition: background-color 0.2s ease;
+}
+
+.table-cine tbody tr:hover {
+    background-color: rgba(212, 175, 55, 0.05);
 }
 
 .thumb-cine {
-    width: 64px;
-    height: 64px;
+    width: 60px;
+    height: 75px;
     object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid #475569;
+    border-radius: 6px;
+    border: 1px solid var(--lumiere-gold);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+.badge-lumiere {
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--lumiere-gold);
+    border: 1px solid var(--lumiere-gold);
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.badge-cyan {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--lumiere-cyan);
+    border: 1px solid var(--lumiere-cyan);
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.form-control-lumiere, .form-select-lumiere {
+    background-color: #121212 !important;
+    border: 1px solid #333333 !important;
+    color: #f8f9fa !important;
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+}
+
+.form-control-lumiere:focus, .form-select-lumiere:focus {
+    border-color: var(--lumiere-gold) !important;
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.3) !important;
+}
+
+.alert-lumiere-ok {
+    background: rgba(46, 204, 113, 0.1);
+    border: 1px solid #2ecc71;
+    color: #2ecc71;
+    border-radius: 10px;
+}
+
+.alert-lumiere-err {
+    background: rgba(231, 76, 60, 0.1);
+    border: 1px solid #e74c3c;
+    color: #e74c3c;
+    border-radius: 10px;
 }

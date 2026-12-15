@@ -1,82 +1,89 @@
+/**
+ * @author: Julio Peris Mazuecos
+ * Festivales, Premios, Festivales-Géneros, Festivales-Premios
+ */
 package com.example.reto2Cine.julio.controller
 
 import com.example.reto2Cine.julio.model.Premio
 import com.example.reto2Cine.julio.service.PremioService
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
 
-/**
- * @author Julio Peris Mazuecos
- * Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
- */
 @Controller
-class PremioController(private val premioService: PremioService) {
+class PremioController(private val service: PremioService) {
 
-    //LISTAR
     @GetMapping("/premios")
-    fun listarPremios(model: Model): String {
-        model.addAttribute("premios", premioService.listar())
+    fun listar(model: Model): String {
+        model.addAttribute("premios", service.listarTodas())
         return "julio/premios"
     }
 
-    //DETALLE
     @GetMapping("/premio/{id}")
-    fun verPremio(@PathVariable id: Int, model: Model): String {
-        val premio = premioService.buscar(id) ?: return "julio/errorPremio"
+    fun detalle(@PathVariable id: Int, model: Model): String {
+        val premio = service.buscarPorId(id) ?: run {
+            model.addAttribute("mensajeError", "No existe el premio con ID $id.")
+            return "julio/errorPremio"
+        }
         model.addAttribute("premio", premio)
         return "julio/detallePremio"
     }
 
-    //FORMULARIO NUEVO PREMIO
     @GetMapping("/premios/nuevo")
-    fun nuevoPremio(model: Model): String {
+    fun nueva(model: Model): String {
         model.addAttribute("premio", Premio())
-        model.addAttribute("titulo", "Nuevo Premio")
+        model.addAttribute("esEdicion", false)
         return "julio/formPremio"
     }
 
-    //FORMULARIO EDITAR PREMIO
     @GetMapping("/premios/editar/{id}")
-    fun editarPremio(@PathVariable id: Int, model: Model): String {
-        val premio = premioService.buscar(id) ?: return "redirect:/premios"
+    fun editar(@PathVariable id: Int, model: Model): String {
+        val premio = service.buscarPorId(id) ?: run {
+            model.addAttribute("mensajeError", "No existe el premio con ID $id.")
+            return "julio/errorPremio"
+        }
         model.addAttribute("premio", premio)
-        model.addAttribute("titulo", "Editar Premio")
+        model.addAttribute("esEdicion", true)
         return "julio/formPremio"
     }
 
-    //GUARDADO
     @PostMapping("/premios/guardar")
-    fun guardarPremio(@ModelAttribute premio: Premio): String {
-        premioService.guardar(premio)
+    fun guardar(@ModelAttribute premio: Premio, redirectAttributes: RedirectAttributes): String {
+        service.guardar(premio)
+        redirectAttributes.addFlashAttribute("mensaje", "Premio guardado correctamente.")
         return "redirect:/premios"
     }
 
-    //BORRADO
+    @PostMapping("/premios/eliminar/{id}")
+    fun eliminar(@PathVariable id: Int, redirectAttributes: RedirectAttributes): String {
+        service.eliminar(id)
+        redirectAttributes.addFlashAttribute("mensaje", "Premio eliminado correctamente.")
+        return "redirect:/premios"
+    }
+
     @GetMapping("/premios/borrar/{id}")
-    fun borrarPremio(@PathVariable id: Int): String {
-        premioService.borrar(id)
+    fun borrarGet(@PathVariable id: Int, redirectAttributes: RedirectAttributes): String {
+        service.eliminar(id)
+        redirectAttributes.addFlashAttribute("mensaje", "Premio eliminado correctamente.")
         return "redirect:/premios"
     }
 
-    //IMPORTAR DESDE CSV
     @PostMapping("/premios/importar")
-    fun importarCsv(redirectAttributes: RedirectAttributes): String {
-        val importado = premioService.importarCsv()
-        if (importado) {
-            redirectAttributes.addFlashAttribute("mensaje", "Premios importados correctamente desde premios.csv.")
-        } else {
-            redirectAttributes.addFlashAttribute("alerta", "La tabla ya contiene datos. Usa 'Reimportar' si deseas sobrescribirlos.")
+    fun importar(redirectAttributes: RedirectAttributes): String {
+        return try {
+            val total = service.importarDesdeCsv()
+            redirectAttributes.addFlashAttribute("mensaje", "Se han importado $total premios desde premios.csv.")
+            "redirect:/premios"
+        } catch (e: Exception) {
+            redirectAttributes.addFlashAttribute("alerta", "Error al importar CSV: ${e.message}")
+            "redirect:/premios"
         }
-        return "redirect:/premios"
     }
 
-    //REIMPORTAR DESDE CSV
     @PostMapping("/premios/reimportar")
-    fun reimportarCsv(redirectAttributes: RedirectAttributes): String {
-        premioService.reimportarCsv()
-        redirectAttributes.addFlashAttribute("mensaje", "Datos reimportados limpiamente desde premios.csv.")
-        return "redirect:/premios"
-    }
+    fun reimportar(redirectAttributes: RedirectAttributes): String = importar(redirectAttributes)
 }
