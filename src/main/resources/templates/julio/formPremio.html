@@ -1,12 +1,12 @@
 <!--
 @author: Julio Peris Mazuecos
-Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+Festivales, Premios, Festivales-Géneros, Festivales-Premios
 -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${titulo} + ' - Julio Peris Mazuecos'">Formulario Premio - Julio Peris Mazuecos</title>
+    <title>Formulario Premio - Julio Peris Mazuecos</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link th:href="@{/css/cine-aaron.css}" rel="stylesheet">
@@ -14,12 +14,12 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
 <body class="cine-theme d-flex align-items-center justify-content-center min-vh-100 py-5">
 <div class="container">
     <div class="card cine-card p-4 mx-auto" style="max-width: 650px;">
-        <h2 class="theatrical-title fw-bold mb-4" th:text="${titulo}">Formulario Premio</h2>
+        <h2 class="theatrical-title fw-bold mb-4" th:text="${esEdicion} ? 'Modificar Premio' : 'Registrar Nuevo Premio'">Formulario</h2>
 
-        <form th:action="@{/premios/guardar}" th:object="${premio}" method="post">
+        <form th:action="@{/julio/premios/guardar}" th:object="${premio}" method="post">
             <input type="hidden" th:field="*{id}">
 
-            <div th:if="${premio.id != 0}" class="mb-3">
+            <div th:if="${esEdicion}" class="mb-3">
                 <label class="form-label text-secondary">ID Premio (Lectura)</label>
                 <input type="text" class="form-control form-control-lumiere" th:value="*{id}" readonly>
             </div>
@@ -52,8 +52,8 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
 
             <div class="d-flex gap-3 pt-2">
                 <button type="submit" class="btn btn-theatrical px-4">Guardar Premio</button>
-                <a th:href="@{/premios}" class="btn btn-theatrical">Cancelar</a>
-                <a th:href="@{/}" class="btn btn-theatrical ms-auto">Hub Lumière</a>
+                <a th:href="@{/julio/premios}" class="btn btn-theatrical">Cancelar</a>
+                <a th:href="@{/julio}" class="btn btn-theatrical ms-auto">Panel</a>
             </div>
         </form>
     </div>

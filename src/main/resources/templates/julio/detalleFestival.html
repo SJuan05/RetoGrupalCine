@@ -1,6 +1,6 @@
 <!--
 @author: Julio Peris Mazuecos
-Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+Festivales, Premios, Festivales-Géneros, Festivales-Premios
 -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
@@ -16,13 +16,8 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
     <div class="card cine-card p-4 mx-auto" style="max-width: 800px;">
         <div class="row g-4 align-items-center">
             <div class="col-md-5 text-center">
-                <img th:if="${!#strings.isEmpty(festival.foto)}"
-                     th:src="@{'/fotos/' + ${festival.foto}}" alt="Imagen del festival"
+                <img th:src="@{'/fotos/' + ${festival.foto}}" alt="Imagen del festival"
                      class="img-fluid rounded border border-warning shadow-lg" style="max-height: 380px; object-fit: cover;">
-                <div th:if="${#strings.isEmpty(festival.foto)}"
-                     class="p-5 border border-secondary rounded text-secondary">
-                    Sin imagen disponible
-                </div>
             </div>
             <div class="col-md-7">
                 <span class="badge badge-lumiere mb-3" th:text="'Festival #' + ${festival.id}">ID</span>
@@ -33,13 +28,12 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
                     <p class="mb-2 fs-6"><strong class="text-white">Mes de celebración:</strong> <span th:text="${festival.mes}">Mes</span></p>
                     <p class="mb-2 fs-6"><strong class="text-white">Edición:</strong> <span th:text="${festival.edicion} + 'ª'">78ª</span></p>
                     <p class="mb-2 fs-6"><strong class="text-white">Cartel oficial:</strong> <span th:text="${festival.cartel}">Cartel</span></p>
-                    <p class="mb-2 fs-6"><strong class="text-white">Dotación Acumulada:</strong> <span class="badge badge-lumiere fs-6" th:text="${#numbers.formatDecimal(festival.dotacion_acumulada, 1, 2)} + ' €'">0.00 €</span></p>
+                    <p class="mb-2 fs-6"><strong class="text-white">Dotación Acumulada:</strong> <span class="badge badge-lumiere fs-6" th:text="${#numbers.formatDecimal(festival.dotacionAcumulada, 1, 2)} + ' €'">0.00 €</span></p>
                 </div>
 
-                <div class="d-flex flex-wrap gap-3 pt-3 border-top border-secondary">
-                    <a th:href="@{/festivales}" class="btn btn-theatrical">Volver al Catálogo</a>
-                    <a th:href="@{/festivales/editar/{id}(id=${festival.id})}" class="btn btn-theatrical">Editar Festival</a>
-                    <a th:href="@{/}" class="btn btn-theatrical ms-auto">Hub Lumière</a>
+                <div class="d-flex gap-3 pt-3 border-top border-secondary">
+                    <a th:href="@{/julio/festivales}" class="btn btn-theatrical">Volver al Catálogo</a>
+                    <a th:href="@{/julio}" class="btn btn-theatrical">Volver al Panel</a>
                 </div>
             </div>
         </div>

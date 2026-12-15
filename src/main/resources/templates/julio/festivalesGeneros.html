@@ -1,6 +1,6 @@
 <!--
 @author: Julio Peris Mazuecos
-Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+Festivales, Premios, Festivales-Géneros, Festivales-Premios
 -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
@@ -14,29 +14,27 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
 <body class="cine-theme py-4">
 <div class="container py-3">
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <span class="badge badge-lumiere mb-2">Desarrollado por Julio Peris Mazuecos</span>
             <h2 class="theatrical-title display-6 fw-bold mb-1">Relación Festivales - Géneros (N:M Cruzada)</h2>
             <p class="text-secondary mb-0">Vinculación cruzada con el módulo de Aarón y atributo propio (Peso de Programación)</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a th:href="@{/festivales}" class="btn btn-theatrical">Festivales</a>
-            <a th:href="@{/premios}" class="btn btn-theatrical">Premios</a>
-            <a th:href="@{/festivales-premios}" class="btn btn-theatrical">Festivales - Premios</a>
-            <a th:href="@{/}" class="btn btn-theatrical">Hub Lumière</a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/julio}" class="btn btn-theatrical">Volver al Panel</a>
+            <a th:href="@{/index.html}" class="btn btn-theatrical">Hub Lumière</a>
         </div>
     </div>
 
-    <div th:if="${alerta}" class="alert alert-lumiere-err p-3 mb-4" th:text="${alerta}"></div>
+    <div th:if="${mensajeOk}" class="alert alert-lumiere-ok p-3 mb-4" th:text="${mensajeOk}"></div>
+    <div th:if="${mensajeError}" class="alert alert-lumiere-err p-3 mb-4" th:text="${mensajeError}"></div>
 
     <div class="mb-4">
-        <a th:href="@{/festivales-generos/nuevo}" class="btn btn-theatrical">
+        <a th:href="@{/julio/festivales-generos/nuevo}" class="btn btn-theatrical">
             + Asignar Género a Festival
         </a>
     </div>
 
-    <div th:if="${!#lists.isEmpty(relaciones)}" class="table-responsive">
+    <div class="table-responsive">
         <table class="table table-dark table-hover align-middle table-cine">
             <thead>
             <tr>
@@ -51,13 +49,13 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
                 <td class="fw-semibold text-white" th:text="${r.nombreFestival}">Festival</td>
                 <td class="text-secondary" th:text="${r.nombreGenero}">Género</td>
                 <td class="text-center">
-                    <span class="badge badge-lumiere" th:text="${r.peso_programacion} + '%'">0.0%</span>
+                    <span class="badge badge-lumiere" th:text="${r.pesoProgramacion} + '%'">0.0%</span>
                 </td>
                 <td class="text-end">
                     <div class="btn-group gap-1">
-                        <a th:href="@{/festivales-generos/editar/{idF}/{idG}(idF=${r.id_festival}, idG=${r.id_genero})}"
+                        <a th:href="@{/julio/festivales-generos/editar/{fId}/{gId}(fId=${r.festivalId}, gId=${r.generoId})}"
                            class="btn btn-theatrical btn-sm">Editar peso</a>
-                        <a th:href="@{/festivales-generos/borrar/{idF}/{idG}(idF=${r.id_festival}, idG=${r.id_genero})}"
+                        <a th:href="@{/julio/festivales-generos/borrar/{fId}/{gId}(fId=${r.festivalId}, gId=${r.generoId})}"
                            class="btn btn-theatrical btn-theatrical-danger btn-sm"
                            onclick="return confirm('¿Desvincular este género del festival?');">Eliminar</a>
                     </div>
@@ -65,10 +63,6 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
             </tr>
             </tbody>
         </table>
-    </div>
-
-    <div th:if="${#lists.isEmpty(relaciones)}" class="alert alert-lumiere-err text-center p-4">
-        No hay géneros asociados a festivales todavía. Pulsa "+ Asignar Género a Festival".
     </div>
 
 </div>

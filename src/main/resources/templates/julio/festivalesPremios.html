@@ -1,6 +1,6 @@
 <!--
 @author: Julio Peris Mazuecos
-Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+Festivales, Premios, Festivales-Géneros, Festivales-Premios
 -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
@@ -14,82 +14,48 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
 <body class="cine-theme py-4">
 <div class="container py-3">
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <span class="badge badge-lumiere mb-2">Desarrollado por Julio Peris Mazuecos</span>
             <h2 class="theatrical-title display-6 fw-bold mb-1">Relación Festivales - Premios (N:M)</h2>
-            <p class="text-secondary mb-0">Concesión de galardones, año de entrega e informe PDF (OpenPDF)</p>
+            <p class="text-secondary mb-0">Concesión de galardones en festivales y año de entrega</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a th:href="@{/festivales}" class="btn btn-theatrical">Festivales</a>
-            <a th:href="@{/premios}" class="btn btn-theatrical">Premios</a>
-            <a th:href="@{/festivales-generos}" class="btn btn-theatrical">Festivales - Géneros</a>
-            <a th:href="@{/}" class="btn btn-theatrical">Hub Lumière</a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/julio}" class="btn btn-theatrical">Volver al Panel</a>
+            <a th:href="@{/index.html}" class="btn btn-theatrical">Hub Lumière</a>
         </div>
     </div>
 
-    <div th:if="${alerta}" class="alert alert-lumiere-err p-3 mb-4" th:text="${alerta}"></div>
+    <div th:if="${mensajeOk}" class="alert alert-lumiere-ok p-3 mb-4" th:text="${mensajeOk}"></div>
+    <div th:if="${mensajeError}" class="alert alert-lumiere-err p-3 mb-4" th:text="${mensajeError}"></div>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <a th:href="@{/festivales-premios/nuevo}" class="btn btn-theatrical">
+    <div class="mb-4">
+        <a th:href="@{/julio/festivales-premios/nuevo}" class="btn btn-theatrical">
             + Asignar Premio a Festival
         </a>
-        <a th:href="@{/festivales-premios/informe-pdf(idFestival=${idFestivalSeleccionado})}"
-           target="_blank" class="btn btn-theatrical">
-            Generar Informe PDF (OpenPDF)
-        </a>
     </div>
 
-    <div class="card cine-card p-3 mb-4">
-        <form th:action="@{/festivales-premios}" method="get" class="row g-3 align-items-center">
-            <div class="col-auto">
-                <label class="form-label text-white fw-semibold mb-0">Filtrar por Festival:</label>
-            </div>
-            <div class="col-md-5">
-                <select name="idFestival" class="form-select form-select-lumiere">
-                    <option value="">-- Todos los festivales --</option>
-                    <option th:each="f : ${festivales}"
-                            th:value="${f.id}"
-                            th:text="${f.nombre}"
-                            th:selected="${f.id == idFestivalSeleccionado}">
-                    </option>
-                </select>
-            </div>
-            <div class="col-auto d-flex gap-2">
-                <button type="submit" class="btn btn-theatrical">Filtrar</button>
-                <a th:href="@{/festivales-premios}" class="btn btn-theatrical">Limpiar</a>
-            </div>
-        </form>
-    </div>
-
-    <div th:if="${!#lists.isEmpty(relaciones)}" class="table-responsive">
+    <div class="table-responsive">
         <table class="table table-dark table-hover align-middle table-cine">
             <thead>
             <tr>
                 <th>Festival Sede</th>
-                <th>Ciudad</th>
                 <th>Premio Concedido</th>
-                <th>Categoría</th>
-                <th class="text-center">Dotación</th>
-                <th class="text-center">Año Concesión</th>
+                <th class="text-center">Atributo (Año Concesión)</th>
                 <th class="text-end">Acciones</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="r : ${relaciones}">
                 <td class="fw-semibold text-white" th:text="${r.nombreFestival}">Festival</td>
-                <td class="text-secondary" th:text="${r.ciudadFestival}">Ciudad</td>
-                <td class="fw-semibold text-white" th:text="${r.nombrePremio}">Premio</td>
-                <td class="text-secondary" th:text="${r.categoriaPremio}">Categoría</td>
-                <td class="text-center text-secondary" th:text="${#numbers.formatDecimal(r.dotacion, 1, 2)} + ' €'">0.00 €</td>
+                <td class="text-secondary" th:text="${r.nombrePremio}">Premio</td>
                 <td class="text-center">
-                    <span class="badge badge-lumiere" th:text="${r.anio_concesion}">2026</span>
+                    <span class="badge badge-lumiere" th:text="${r.anioConcesion}">2026</span>
                 </td>
                 <td class="text-end">
                     <div class="btn-group gap-1">
-                        <a th:href="@{/festivales-premios/editar/{idF}/{idP}(idF=${r.id_festival}, idP=${r.id_premio})}"
+                        <a th:href="@{/julio/festivales-premios/editar/{fId}/{pId}(fId=${r.festivalId}, pId=${r.premioId})}"
                            class="btn btn-theatrical btn-sm">Editar año</a>
-                        <a th:href="@{/festivales-premios/borrar/{idF}/{idP}(idF=${r.id_festival}, idP=${r.id_premio})}"
+                        <a th:href="@{/julio/festivales-premios/borrar/{fId}/{pId}(fId=${r.festivalId}, pId=${r.premioId})}"
                            class="btn btn-theatrical btn-theatrical-danger btn-sm"
                            onclick="return confirm('¿Eliminar esta concesión de premio?');">Eliminar</a>
                     </div>
@@ -97,10 +63,6 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
             </tr>
             </tbody>
         </table>
-    </div>
-
-    <div th:if="${#lists.isEmpty(relaciones)}" class="alert alert-lumiere-err text-center p-4">
-        No se han encontrado concesiones de premios con los filtros seleccionados.
     </div>
 
 </div>

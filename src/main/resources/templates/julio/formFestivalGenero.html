@@ -1,6 +1,6 @@
 <!--
 @author: Julio Peris Mazuecos
-Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+Festivales, Premios, Festivales-Géneros, Festivales-Premios
 -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
@@ -14,36 +14,40 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
 <body class="cine-theme d-flex align-items-center justify-content-center min-vh-100 py-5">
 <div class="container">
     <div class="card cine-card p-4 mx-auto" style="max-width: 620px;">
-        <h2 class="theatrical-title fw-bold mb-3">Asignar Género a Festival</h2>
-        <p class="text-secondary mb-4">Relación N:M cruzada con el módulo de Géneros de Aarón con atributo propio (peso_programacion).</p>
+        <h2 class="theatrical-title fw-bold mb-3" th:text="${esEdicion} ? 'Modificar Peso de Programación' : 'Asignar Género a Festival'">Formulario</h2>
+        <p class="text-secondary mb-4">Relación N:M cruzada con el módulo de Géneros de Aarón con atributo propio (pesoProgramacion).</p>
 
-        <form th:action="@{/festivales-generos/crear}" th:object="${relacion}" method="post">
+        <div th:if="${mensajeError}" class="alert alert-lumiere-err p-3 mb-4" th:text="${mensajeError}"></div>
+
+        <form th:action="@{/julio/festivales-generos/guardar}" th:object="${relacion}" method="post">
+            <input type="hidden" name="esEdicion" th:value="${esEdicion}">
+
             <div class="mb-3">
                 <label class="form-label text-white">Festival</label>
-                <select class="form-select form-select-lumiere" th:field="*{id_festival}" required>
-                    <option value="">-- Selecciona un festival --</option>
+                <select class="form-select form-select-lumiere" th:field="*{festivalId}" th:disabled="${esEdicion}" required>
                     <option th:each="f : ${festivales}" th:value="${f.id}" th:text="${f.nombre}"></option>
                 </select>
+                <input type="hidden" th:if="${esEdicion}" th:field="*{festivalId}">
             </div>
 
             <div class="mb-3">
                 <label class="form-label text-white">Género (Módulo Géneros - Aarón)</label>
-                <select class="form-select form-select-lumiere" th:field="*{id_genero}" required>
-                    <option value="">-- Selecciona un género --</option>
-                    <option th:each="g : ${generos}" th:value="${g.id}" th:text="${g.nombre}"></option>
+                <select class="form-select form-select-lumiere" th:field="*{generoId}" th:disabled="${esEdicion}" required>
+                    <option th:each="g : ${generos}" th:value="${g['id']}" th:text="${g['nombre']}"></option>
                 </select>
+                <input type="hidden" th:if="${esEdicion}" th:field="*{generoId}">
             </div>
 
             <div class="mb-4">
                 <label class="form-label text-white">Peso de Programación (%)</label>
                 <input type="number" step="0.1" min="0" max="100" class="form-control form-control-lumiere"
-                       th:field="*{peso_programacion}" placeholder="Ej. 35.5" required>
+                       th:field="*{pesoProgramacion}" placeholder="Ej. 35.5" required>
             </div>
 
             <div class="d-flex gap-3 pt-2">
                 <button type="submit" class="btn btn-theatrical px-4">Guardar Asignación</button>
-                <a th:href="@{/festivales-generos}" class="btn btn-theatrical">Cancelar</a>
-                <a th:href="@{/}" class="btn btn-theatrical ms-auto">Hub Lumière</a>
+                <a th:href="@{/julio/festivales-generos}" class="btn btn-theatrical">Cancelar</a>
+                <a th:href="@{/julio}" class="btn btn-theatrical ms-auto">Panel</a>
             </div>
         </form>
     </div>

@@ -1,6 +1,6 @@
 <!--
 @author: Julio Peris Mazuecos
-Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
+Festivales, Premios, Festivales-Géneros, Festivales-Premios
 -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
@@ -14,38 +14,31 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
 <body class="cine-theme py-4">
 <div class="container py-3">
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <span class="badge badge-lumiere mb-2">Desarrollado por Julio Peris Mazuecos</span>
             <h2 class="theatrical-title display-6 fw-bold mb-1">Catálogo de Premios</h2>
             <p class="text-secondary mb-0">Gestión de la tabla maestra de Galardones y Dotaciones</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a th:href="@{/festivales}" class="btn btn-theatrical">Festivales</a>
-            <a th:href="@{/festivales-premios}" class="btn btn-theatrical">Festivales - Premios</a>
-            <a th:href="@{/festivales-generos}" class="btn btn-theatrical">Festivales - Géneros</a>
-            <a th:href="@{/}" class="btn btn-theatrical">Hub Lumière</a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/julio}" class="btn btn-theatrical">Volver al Panel</a>
+            <a th:href="@{/index.html}" class="btn btn-theatrical">Hub Lumière</a>
         </div>
     </div>
 
-    <div th:if="${mensaje}" class="alert alert-lumiere-ok p-3 mb-4" th:text="${mensaje}"></div>
-    <div th:if="${alerta}" class="alert alert-lumiere-err p-3 mb-4" th:text="${alerta}"></div>
+    <div th:if="${mensajeOk}" class="alert alert-lumiere-ok p-3 mb-4" th:text="${mensajeOk}"></div>
+    <div th:if="${mensajeError}" class="alert alert-lumiere-err p-3 mb-4" th:text="${mensajeError}"></div>
 
-    <div class="d-flex flex-wrap gap-3 mb-4">
-        <a th:href="@{/premios/nuevo}" class="btn btn-theatrical">
+    <div class="d-flex gap-3 mb-4">
+        <a th:href="@{/julio/premios/nuevo}" class="btn btn-theatrical">
             + Nuevo Premio
         </a>
-        <form th:action="@{/premios/importar}" method="post"
-              onsubmit="return confirm('Se importarán los datos desde premios.csv si la tabla está vacía. ¿Continuar?');">
+        <form th:action="@{/julio/premios/importar}" method="post"
+              onsubmit="return confirm('Se reimportarán los datos desde premios.csv. ¿Continuar?');">
             <button type="submit" class="btn btn-theatrical">Importar CSV (premios.csv)</button>
-        </form>
-        <form th:action="@{/premios/reimportar}" method="post"
-              onsubmit="return confirm('Se borrarán los premios actuales y se recargarán desde premios.csv. ¿Continuar?');">
-            <button type="submit" class="btn btn-theatrical btn-theatrical-danger">Reimportar CSV</button>
         </form>
     </div>
 
-    <div th:if="${!#lists.isEmpty(premios)}" class="table-responsive">
+    <div class="table-responsive">
         <table class="table table-dark table-hover align-middle table-cine">
             <thead>
             <tr>
@@ -59,23 +52,22 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
             </tr>
             </thead>
             <tbody>
-            <tr th:each="premio : ${premios}">
-                <td class="text-center fw-bold text-secondary" th:text="${premio.id}">1</td>
+            <tr th:each="p : ${premios}">
+                <td class="text-center fw-bold text-secondary" th:text="${p.id}">1</td>
                 <td class="text-center">
-                    <img th:if="${!#strings.isEmpty(premio.foto)}" th:src="@{'/fotos/' + ${premio.foto}}" alt="Foto Premio" class="thumb-cine">
-                    <span th:if="${#strings.isEmpty(premio.foto)}" class="text-secondary small">Sin foto</span>
+                    <img th:src="@{'/fotos/' + ${p.foto}}" alt="Foto Premio" class="thumb-cine">
                 </td>
-                <td class="fw-semibold text-white fs-6" th:text="${premio.nombre}">Nombre</td>
-                <td class="text-secondary" th:text="${premio.categoria}">Categoría</td>
-                <td class="text-secondary" th:text="${premio.organizador}">Organizador</td>
+                <td class="fw-semibold text-white fs-6" th:text="${p.nombre}">Nombre</td>
+                <td class="text-secondary" th:text="${p.categoria}">Categoría</td>
+                <td class="text-secondary" th:text="${p.organizador}">Organizador</td>
                 <td class="text-center">
-                    <span class="badge badge-lumiere" th:text="${#numbers.formatDecimal(premio.dotacion, 1, 2)} + ' €'">0.00 €</span>
+                    <span class="badge badge-lumiere" th:text="${#numbers.formatDecimal(p.dotacion, 1, 2)} + ' €'">0.00 €</span>
                 </td>
                 <td class="text-end">
                     <div class="btn-group gap-1">
-                        <a th:href="@{/premio/{id}(id=${premio.id})}" class="btn btn-theatrical btn-sm">Detalle</a>
-                        <a th:href="@{/premios/editar/{id}(id=${premio.id})}" class="btn btn-theatrical btn-sm">Editar</a>
-                        <a th:href="@{/premios/borrar/{id}(id=${premio.id})}"
+                        <a th:href="@{/julio/premios/{id}(id=${p.id})}" class="btn btn-theatrical btn-sm">Detalle</a>
+                        <a th:href="@{/julio/premios/editar/{id}(id=${p.id})}" class="btn btn-theatrical btn-sm">Editar</a>
+                        <a th:href="@{/julio/premios/borrar/{id}(id=${p.id})}"
                            class="btn btn-theatrical btn-theatrical-danger btn-sm"
                            onclick="return confirm('¿Eliminar este premio de la base de datos?');">Borrar</a>
                     </div>
@@ -83,10 +75,6 @@ Entidades: Festivales, Premios, Festivales_Premios, Festivales_Generos
             </tr>
             </tbody>
         </table>
-    </div>
-
-    <div th:if="${#lists.isEmpty(premios)}" class="alert alert-lumiere-err text-center p-4">
-        No se han encontrado premios registrados. Pulsa "Importar CSV" o "+ Nuevo Premio".
     </div>
 
 </div>
