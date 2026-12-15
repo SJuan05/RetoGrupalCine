@@ -11,37 +11,25 @@ import org.springframework.stereotype.Service
 @Service
 class FestivalGeneroService(private val repository: FestivalGeneroRepository) {
 
-    fun listarTodas(): List<FestivalGenero> = repository.findAll()
-    fun listar(): List<FestivalGenero> = listarTodas()
+    fun listar(): MutableList<FestivalGenero?> = repository.leerRelaciones()
 
-    fun listarGeneros() = repository.listarGeneros()
+    fun listarGenerosSelect() = repository.leerGenerosSelect()
 
-    fun buscarPorId(festivalId: Int, generoId: Int): FestivalGenero? =
-        repository.findById(festivalId, generoId)
-    fun buscar(festivalId: Int, generoId: Int): FestivalGenero? = buscarPorId(festivalId, generoId)
+    fun buscar(festivalId: Int, generoId: Int): FestivalGenero? =
+        repository.buscarPorID(festivalId, generoId)
 
-    fun guardar(rel: FestivalGenero, esEdicion: Boolean) {
+    fun guardar(relacion: FestivalGenero, esEdicion: Boolean) {
         if (esEdicion) {
-            repository.updateAtributo(rel)
+            repository.actualizar(relacion)
         } else {
-            if (repository.findById(rel.festivalId, rel.generoId) != null) {
-                throw IllegalArgumentException("Ese género ya está asignado a ese festival.")
+            if (repository.buscarPorID(relacion.festivalId, relacion.generoId) != null) {
+                throw IllegalArgumentException("Ese festival ya tiene asignado ese género.")
             }
-            repository.save(rel)
+            repository.crear(relacion)
         }
     }
 
-    fun crear(rel: FestivalGenero): Boolean {
-        return try {
-            guardar(rel, false)
-            true
-        } catch (_: Exception) {
-            false
-        }
+    fun borrar(festivalId: Int, generoId: Int) {
+        repository.borrarPorId(festivalId, generoId)
     }
-
-    fun actualizarAtributo(rel: FestivalGenero) = guardar(rel, true)
-
-    fun eliminar(festivalId: Int, generoId: Int) = repository.delete(festivalId, generoId)
-    fun borrar(festivalId: Int, generoId: Int) = eliminar(festivalId, generoId)
 }

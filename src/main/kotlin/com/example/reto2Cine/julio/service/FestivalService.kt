@@ -5,21 +5,25 @@
 package com.example.reto2Cine.julio.service
 
 import com.example.reto2Cine.julio.model.Festival
+import com.example.reto2Cine.julio.repository.FestivalGeneroRepository
+import com.example.reto2Cine.julio.repository.FestivalPremioRepository
 import com.example.reto2Cine.julio.repository.FestivalRepository
 import com.example.reto2Cine.julio.repository.PremioRepository
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import com.lowagie.text.Document
 import com.lowagie.text.Element
-import com.lowagie.text.Font
+import com.lowagie.text.FontFactory
 import com.lowagie.text.Image
 import com.lowagie.text.PageSize
 import com.lowagie.text.Paragraph
 import com.lowagie.text.Phrase
+import com.lowagie.text.Rectangle
 import com.lowagie.text.pdf.PdfPCell
 import com.lowagie.text.pdf.PdfPTable
 import com.lowagie.text.pdf.PdfWriter
 import org.springframework.stereotype.Service
 import java.awt.Color
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -28,25 +32,26 @@ import java.util.Locale
 @Service
 class FestivalService(
     private val repository: FestivalRepository,
-    private val premioRepository: PremioRepository
+    private val premioRepository: PremioRepository,
+    private val festivalGeneroRepository: FestivalGeneroRepository,
+    private val festivalPremioRepository: FestivalPremioRepository
 ) {
 
-    fun listarTodas(): List<Festival> = repository.findAll()
-    fun listar(): List<Festival> = listarTodas()
+    fun listar(): MutableList<Festival?> = repository.leerFestivales()
 
-    fun buscarPorId(id: Int): Festival? = repository.findById(id)
-    fun buscar(id: Int): Festival? = buscarPorId(id)
+    fun buscar(id: Int): Festival? = repository.buscarPorID(id)
 
     fun guardar(festival: Festival) {
         if (festival.id == null) {
-            repository.save(festival)
+            repository.crear(festival)
         } else {
-            repository.update(festival)
+            repository.actualizar(festival)
         }
     }
 
-    fun eliminar(id: Int) = repository.deleteById(id)
-    fun borrar(id: Int) = eliminar(id)
+    fun borrar(id: Int) {
+        repository.borrarPorId(id)
+    }
 
     fun importarDesdeCsv(): Int {
         val ruta = Paths.get("src/main/resources/data/festivales.csv")
@@ -55,158 +60,182 @@ class FestivalService(
         val reader = csvReader { delimiter = ';' }
         val filas = Files.newInputStream(ruta).use { reader.readAllWithHeader(it) }
 
-        repository.deleteAllClean()
+        repository.borrarTodoLimpio()
         var total = 0
         for (fila in filas) {
+            val idCsv = (fila["id"] ?: fila["id_festival"])?.trim()?.toIntOrNull()
             val festival = Festival(
-                id = fila["id"]?.trim()?.toIntOrNull(),
+                id = idCsv,
                 nombre = fila["nombre"]?.trim().orEmpty(),
                 ciudad = fila["ciudad"]?.trim().orEmpty(),
                 mes = fila["mes"]?.trim().orEmpty(),
                 edicion = fila["edicion"]?.trim()?.toIntOrNull() ?: 0,
                 cartel = fila["cartel"]?.trim().orEmpty(),
-                foto = fila["foto"]?.trim().orEmpty(),
+                foto = fila["foto"]?.trim().takeUnless { it.isNullOrEmpty() } ?: "img.png",
                 dotacionAcumulada = fila["dotacion_acumulada"]?.trim()?.toDoubleOrNull() ?: 0.0
             )
-            repository.save(festival)
+            repository.crear(festival)
             total++
         }
         return total
     }
 
-    fun generarInformePdf(): ByteArray {
-        val filas = repository.obtenerDatosInformeCruzado()
-        val totalPremios = premioRepository.findAll().size
-        val out = ByteArrayOutputStream()
+    fun generarInformePdf(): ByteArrayInputStream {
         val document = Document(PageSize.A4.rotate(), 28f, 28f, 28f, 28f)
-        PdfWriter.getInstance(document, out)
-        document.open()
+        val out = ByteArrayOutputStream()
 
-        // 1. Cabecera con logotipo, título y autor
-        val headerTable = PdfPTable(floatArrayOf(1.1f, 5.9f)).apply { widthPercentage = 100f }
-        val logoPath = listOf(
-            Paths.get("src/main/resources/static/fotos/premio.jpeg"),
-            Paths.get("src/main/resources/static/fotos/img.png"),
-            Paths.get("src/main/resources/static/fotos/goku.jpg")
-        ).firstOrNull { Files.exists(it) }
+        try {
+            PdfWriter.getInstance(document, out)
+            document.open()
 
-        val logoCell = PdfPCell().apply {
-            border = PdfPCell.NO_BORDER
-            verticalAlignment = Element.ALIGN_MIDDLE
+            // 1. ESTILOS Y COLORES
+            val colorPrimario = Color(30, 58, 138)
+            val colorAlterno = Color(241, 245, 249)
+            val fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 17f, Color(15, 23, 42))
+            val fuenteSubtitulo = FontFactory.getFont(FontFactory.HELVETICA, 10.5f, Color(71, 85, 105))
+            val fuenteCabecera = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9.5f, Color.WHITE)
+            val fuenteCelda = FontFactory.getFont(FontFactory.HELVETICA, 9f, Color(15, 23, 42))
+
+            // 2. ENCABEZADO CON LOGOTIPO + TÍTULO + AUTOR
+            val tablaCabecera = PdfPTable(2)
+            tablaCabecera.widthPercentage = 100f
+            tablaCabecera.setWidths(floatArrayOf(1.1f, 5.9f))
+            tablaCabecera.setSpacingAfter(14f)
+
+            val logoPath = listOf(
+                Paths.get("src/main/resources/static/fotos/logo.png"),
+                Paths.get("src/main/resources/static/fotos/premio.jpeg"),
+                Paths.get("src/main/resources/static/fotos/goku.jpg")
+            ).firstOrNull { Files.exists(it) }
+
+            val celdaImagen = PdfPCell()
+            celdaImagen.border = Rectangle.NO_BORDER
+            celdaImagen.verticalAlignment = Element.ALIGN_MIDDLE
             if (logoPath != null) {
                 try {
-                    val img = Image.getInstance(logoPath.toAbsolutePath().toString())
-                    img.scaleToFit(65f, 65f)
-                    addElement(img)
+                    val logo = Image.getInstance(logoPath.toAbsolutePath().toString())
+                    logo.scaleToFit(65f, 65f)
+                    celdaImagen.addElement(logo)
                 } catch (_: Exception) {
                 }
             }
-        }
-        headerTable.addCell(logoCell)
+            tablaCabecera.addCell(celdaImagen)
 
-        val titleFont = Font(Font.HELVETICA, 17f, Font.BOLD, Color(15, 23, 42))
-        val subFont = Font(Font.HELVETICA, 10.5f, Font.NORMAL, Color(71, 85, 105))
-        val titleCell = PdfPCell().apply {
-            border = PdfPCell.NO_BORDER
-            verticalAlignment = Element.ALIGN_MIDDLE
-            addElement(Paragraph("INFORME GENERAL DE FESTIVALES, GÉNEROS Y PREMIOS", titleFont))
-            addElement(Paragraph("Autor: Julio Peris Mazuecos · Proyecto Grupal Reto2Cine", subFont))
-        }
-        headerTable.addCell(titleCell)
-        document.add(headerTable)
-        document.add(Paragraph(" "))
+            val celdaTitulo = PdfPCell()
+            celdaTitulo.border = Rectangle.NO_BORDER
+            celdaTitulo.verticalAlignment = Element.ALIGN_MIDDLE
+            celdaTitulo.addElement(Paragraph("INFORME GENERAL DE FESTIVALES, GÉNEROS Y PREMIOS", fuenteTitulo))
+            val subtitulo = Paragraph("Autor: Julio Peris Mazuecos · Proyecto Grupal Reto2Cine", fuenteSubtitulo)
+            subtitulo.spacingBefore = 4f
+            celdaTitulo.addElement(subtitulo)
+            tablaCabecera.addCell(celdaTitulo)
+            document.add(tablaCabecera)
 
-        // 2. Tabla cruzada
-        val table = PdfPTable(floatArrayOf(0.55f, 0.95f, 2.0f, 1.5f, 0.9f, 0.8f, 2.7f, 2.6f)).apply {
-            widthPercentage = 100f
-        }
-        val thFont = Font(Font.HELVETICA, 9.5f, Font.BOLD, Color.WHITE)
-        val thBg = Color(30, 58, 138)
-        listOf("ID", "Foto", "Festival", "Ciudad", "Mes", "Edición", "Géneros y Pesos (N:M)", "Premios y Concesiones (N:M)").forEach { h ->
-            table.addCell(PdfPCell(Phrase(h, thFont)).apply {
-                backgroundColor = thBg
-                horizontalAlignment = Element.ALIGN_CENTER
-                verticalAlignment = Element.ALIGN_MIDDLE
-                setPadding(6f)
-            })
-        }
+            // 3. TABLA DE DATOS CRUZADOS (9 COLUMNAS)
+            val tabla = PdfPTable(9)
+            tabla.widthPercentage = 100f
+            tabla.setWidths(floatArrayOf(0.5f, 0.9f, 1.8f, 1.3f, 0.85f, 0.7f, 1.05f, 2.35f, 2.35f))
+            tabla.setSpacingAfter(14f)
 
-        val rowFont = Font(Font.HELVETICA, 9f, Font.NORMAL, Color(15, 23, 42))
-        val bgPar = Color(241, 245, 249)
-        var dotacionAcumuladaTotal = 0.0
-
-        filas.forEachIndexed { idx, f ->
-            val bg = if (idx % 2 == 0) Color.WHITE else bgPar
-            val dotacion = (f["dotacion_acumulada"] as Number).toDouble()
-            val fotoNombre = f["foto"]?.toString()?.trim().orEmpty()
-            dotacionAcumuladaTotal += dotacion
-
-            // Columna 0: ID
-            table.addCell(PdfPCell(Phrase(f["id"].toString(), rowFont)).apply {
-                backgroundColor = bg
-                setPadding(5f)
-                horizontalAlignment = Element.ALIGN_CENTER
-                verticalAlignment = Element.ALIGN_MIDDLE
-            })
-
-            // Columna 1: Miniatura
-            val fotoPath = Paths.get("src/main/resources/static/fotos/$fotoNombre")
-            val fotoCell = if (fotoNombre.isNotEmpty() && Files.exists(fotoPath)) {
-                try {
-                    val thumb = Image.getInstance(fotoPath.toAbsolutePath().toString())
-                    thumb.scaleToFit(38f, 38f)
-                    PdfPCell(thumb, false)
-                } catch (_: Exception) {
-                    PdfPCell(Phrase("Sin foto", rowFont))
-                }
-            } else {
-                PdfPCell(Phrase("Sin foto", rowFont))
-            }
-            fotoCell.apply {
-                backgroundColor = bg
-                setPadding(4f)
-                horizontalAlignment = Element.ALIGN_CENTER
-                verticalAlignment = Element.ALIGN_MIDDLE
-            }
-            table.addCell(fotoCell)
-
-            // Columnas 2..7
-            val valoresTexto = listOf(
-                f["nombre"].toString(),
-                f["ciudad"].toString(),
-                f["mes"].toString(),
-                "${f["edicion"]}ª",
-                String.format(Locale.US, "%.2f €", dotacion),
-                f["generos"].toString(),
-                f["premios"].toString()
+            val cabeceras = listOf(
+                "ID", "Foto", "Festival", "Ciudad", "Mes", "Edición",
+                "Dotación", "Géneros y Pesos (N:M)", "Premios y Concesiones (N:M)"
             )
-            valoresTexto.forEachIndexed { colIdx, v ->
-                table.addCell(PdfPCell(Phrase(v, rowFont)).apply {
-                    backgroundColor = bg
-                    setPadding(5f)
-                    verticalAlignment = Element.ALIGN_MIDDLE
-                    horizontalAlignment = if (colIdx in listOf(2, 3, 4)) Element.ALIGN_CENTER else Element.ALIGN_LEFT
-                })
+            for (nombreCol in cabeceras) {
+                val celda = PdfPCell(Phrase(nombreCol, fuenteCabecera))
+                celda.backgroundColor = colorPrimario
+                celda.horizontalAlignment = Element.ALIGN_CENTER
+                celda.verticalAlignment = Element.ALIGN_MIDDLE
+                celda.setPadding(6f)
+                tabla.addCell(celda)
             }
-        }
-        document.add(table)
-        document.add(Paragraph(" "))
 
-        // 3. Resumen estadístico
-        val statsFont = Font(Font.HELVETICA, 10.5f, Font.BOLD, Color(30, 58, 138))
-        document.add(
-            Paragraph(
+            val festivales = repository.leerFestivales().filterNotNull()
+            val totalPremios = premioRepository.leerPremios().size
+            val relacionesGeneros = festivalGeneroRepository.leerRelaciones().filterNotNull()
+            val relacionesPremios = festivalPremioRepository.leerRelaciones().filterNotNull()
+            var dotacionAcumuladaTotal = 0.0
+
+            for ((index, f) in festivales.withIndex()) {
+                val fondoFila = if (index % 2 == 1) colorAlterno else Color.WHITE
+                val fotoNombre = f.foto?.trim().orEmpty()
+                dotacionAcumuladaTotal += f.dotacionAcumulada
+
+                val textoGeneros = relacionesGeneros
+                    .filter { it.festivalId == f.id }
+                    .joinToString(", ") { "${it.nombreGenero} [Peso: ${it.pesoProgramacion}%]" }
+                    .ifEmpty { "Sin géneros" }
+
+                val textoPremios = relacionesPremios
+                    .filter { it.festivalId == f.id }
+                    .joinToString(", ") { "${it.nombrePremio} [${it.anioConcesion}]" }
+                    .ifEmpty { "Sin premios" }
+
+                val celdaId = PdfPCell(Phrase(f.id.toString(), fuenteCelda))
+                celdaId.backgroundColor = fondoFila
+                celdaId.horizontalAlignment = Element.ALIGN_CENTER
+                celdaId.verticalAlignment = Element.ALIGN_MIDDLE
+                celdaId.setPadding(5f)
+                tabla.addCell(celdaId)
+
+                val fotoPath = Paths.get("src/main/resources/static/fotos/$fotoNombre")
+                val celdaFoto = if (fotoNombre.isNotEmpty() && Files.exists(fotoPath)) {
+                    try {
+                        val thumb = Image.getInstance(fotoPath.toAbsolutePath().toString())
+                        thumb.scaleToFit(38f, 38f)
+                        PdfPCell(thumb, false)
+                    } catch (_: Exception) {
+                        PdfPCell(Phrase("Sin foto", fuenteCelda))
+                    }
+                } else {
+                    PdfPCell(Phrase("Sin foto", fuenteCelda))
+                }
+                celdaFoto.backgroundColor = fondoFila
+                celdaFoto.horizontalAlignment = Element.ALIGN_CENTER
+                celdaFoto.verticalAlignment = Element.ALIGN_MIDDLE
+                celdaFoto.setPadding(4f)
+                tabla.addCell(celdaFoto)
+
+                val valoresTexto = listOf(
+                    f.nombre,
+                    f.ciudad.ifEmpty { "-" },
+                    f.mes.ifEmpty { "-" },
+                    "${f.edicion}ª",
+                    String.format(Locale.US, "%.2f €", f.dotacionAcumulada),
+                    textoGeneros,
+                    textoPremios
+                )
+                for ((colIdx, texto) in valoresTexto.withIndex()) {
+                    val celdaDato = PdfPCell(Phrase(texto, fuenteCelda))
+                    celdaDato.backgroundColor = fondoFila
+                    celdaDato.verticalAlignment = Element.ALIGN_MIDDLE
+                    celdaDato.horizontalAlignment = if (colIdx in listOf(2, 3, 4)) Element.ALIGN_CENTER else Element.ALIGN_LEFT
+                    celdaDato.setPadding(5f)
+                    tabla.addCell(celdaDato)
+                }
+            }
+            document.add(tabla)
+
+            // 4. RESUMEN ESTADÍSTICO AL PIE
+            val fuenteResumen = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10.5f, colorPrimario)
+            val resumen = Paragraph(
                 String.format(
                     Locale.US,
                     "Resumen estadístico: Festivales: %d  |  Premios catalogados: %d  |  Dotación acumulada total: %.2f €",
-                    filas.size,
+                    festivales.size,
                     totalPremios,
                     dotacionAcumuladaTotal
                 ),
-                statsFont
+                fuenteResumen
             )
-        )
-        document.close()
-        return out.toByteArray()
+            resumen.alignment = Element.ALIGN_RIGHT
+            document.add(resumen)
+
+            document.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        return ByteArrayInputStream(out.toByteArray())
     }
 }

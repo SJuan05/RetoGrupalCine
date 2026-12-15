@@ -10,5 +10,5 @@ data class Premio(
     var categoria: String = "",
     var dotacion: Double = 0.0,
     var organizador: String = "",
-    var foto: String = ""
+    var foto: String? = "premio.jpeg"
 )

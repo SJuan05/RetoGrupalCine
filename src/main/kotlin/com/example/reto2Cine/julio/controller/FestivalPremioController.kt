@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
 
 @Controller
-@RequestMapping("/festivales-premios")
+@RequestMapping("/julio/festivales-premios")
 class FestivalPremioController(
     private val service: FestivalPremioService,
     private val festivalService: FestivalService,
@@ -27,28 +27,16 @@ class FestivalPremioController(
 ) {
 
     @GetMapping
-    fun listar(
-        @RequestParam(name = "idFestival", required = false) idFestival: Int?,
-        model: Model
-    ): String {
-        val todas = service.listarTodas()
-        val filtradas = if (idFestival != null) {
-            todas.filter { it.festivalId == idFestival }
-        } else {
-            todas
-        }
-
-        model.addAttribute("relaciones", filtradas)
-        model.addAttribute("festivales", festivalService.listarTodas())
-        model.addAttribute("idFestivalSeleccionado", idFestival)
+    fun listar(model: Model): String {
+        model.addAttribute("relaciones", service.listar())
         return "julio/festivalesPremios"
     }
 
     @GetMapping("/nuevo")
     fun nueva(model: Model): String {
         model.addAttribute("relacion", FestivalPremio())
-        model.addAttribute("festivales", festivalService.listarTodas())
-        model.addAttribute("premios", premioService.listarTodas())
+        model.addAttribute("festivales", festivalService.listar())
+        model.addAttribute("premios", premioService.listar())
         model.addAttribute("esEdicion", false)
         return "julio/formFestivalPremio"
     }
@@ -59,18 +47,18 @@ class FestivalPremioController(
         @PathVariable premioId: Int,
         model: Model
     ): String {
-        val rel = service.buscarPorId(festivalId, premioId) ?: run {
-            model.addAttribute("alerta", "Relación Festival-Premio no encontrada.")
+        val rel = service.buscar(festivalId, premioId) ?: run {
+            model.addAttribute("mensajeError", "Relación Festival-Premio no encontrada.")
             return "julio/errorFestival"
         }
         model.addAttribute("relacion", rel)
-        model.addAttribute("nombreFestival", rel.nombreFestival)
-        model.addAttribute("nombrePremio", rel.nombrePremio)
+        model.addAttribute("festivales", festivalService.listar())
+        model.addAttribute("premios", premioService.listar())
         model.addAttribute("esEdicion", true)
-        return "julio/editarFestivalPremio"
+        return "julio/formFestivalPremio"
     }
 
-    @PostMapping("/crear")
+    @PostMapping("/guardar")
     fun guardar(
         @ModelAttribute relacion: FestivalPremio,
         @RequestParam(defaultValue = "false") esEdicion: Boolean,
@@ -78,36 +66,22 @@ class FestivalPremioController(
     ): String {
         return try {
             service.guardar(relacion, esEdicion)
-            redirectAttributes.addFlashAttribute("mensaje", "Concesión de premio guardada correctamente.")
-            "redirect:/festivales-premios"
+            redirectAttributes.addFlashAttribute("mensajeOk", "Relación Festival-Premio guardada.")
+            "redirect:/julio/festivales-premios"
         } catch (e: Exception) {
-            redirectAttributes.addFlashAttribute("alerta", e.message ?: "No se pudo guardar la relación.")
-            "redirect:/festivales-premios/nuevo"
+            redirectAttributes.addFlashAttribute("mensajeError", e.message)
+            "redirect:/julio/festivales-premios/nuevo"
         }
     }
 
-    @PostMapping("/actualizar")
-    fun actualizar(@ModelAttribute relacion: FestivalPremio, redirectAttributes: RedirectAttributes): String {
-        service.guardar(relacion, true)
-        redirectAttributes.addFlashAttribute("mensaje", "Año de concesión actualizado.")
-        return "redirect:/festivales-premios"
-    }
-
-    @PostMapping("/borrar/{festivalId}/{premioId}")
-    fun eliminarPost(
+    @GetMapping("/borrar/{festivalId}/{premioId}")
+    fun borrar(
         @PathVariable festivalId: Int,
         @PathVariable premioId: Int,
         redirectAttributes: RedirectAttributes
     ): String {
-        service.eliminar(festivalId, premioId)
-        redirectAttributes.addFlashAttribute("mensaje", "Concesión de premio eliminada.")
-        return "redirect:/festivales-premios"
+        service.borrar(festivalId, premioId)
+        redirectAttributes.addFlashAttribute("mensajeOk", "Relación Festival-Premio eliminada.")
+        return "redirect:/julio/festivales-premios"
     }
-
-    @GetMapping("/borrar/{festivalId}/{premioId}")
-    fun eliminarGet(
-        @PathVariable festivalId: Int,
-        @PathVariable premioId: Int,
-        redirectAttributes: RedirectAttributes
-    ): String = eliminarPost(festivalId, premioId, redirectAttributes)
 }

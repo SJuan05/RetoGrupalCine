@@ -8,6 +8,6 @@ data class FestivalGenero(
     var festivalId: Int = 0,
     var generoId: Int = 0,
     var pesoProgramacion: Double = 0.0,
-    val nombreFestival: String = "",
-    val nombreGenero: String = ""
+    var nombreFestival: String = "",
+    var nombreGenero: String = ""
 )

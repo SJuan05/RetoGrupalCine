@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
 
 @Controller
-@RequestMapping("/festivales-generos")
+@RequestMapping("/julio/festivales-generos")
 class FestivalGeneroController(
     private val service: FestivalGeneroService,
     private val festivalService: FestivalService
@@ -26,15 +26,15 @@ class FestivalGeneroController(
 
     @GetMapping
     fun listar(model: Model): String {
-        model.addAttribute("relaciones", service.listarTodas())
+        model.addAttribute("relaciones", service.listar())
         return "julio/festivalesGeneros"
     }
 
     @GetMapping("/nuevo")
     fun nueva(model: Model): String {
         model.addAttribute("relacion", FestivalGenero())
-        model.addAttribute("festivales", festivalService.listarTodas())
-        model.addAttribute("generos", service.listarGeneros())
+        model.addAttribute("festivales", festivalService.listar())
+        model.addAttribute("generos", service.listarGenerosSelect())
         model.addAttribute("esEdicion", false)
         return "julio/formFestivalGenero"
     }
@@ -45,18 +45,18 @@ class FestivalGeneroController(
         @PathVariable generoId: Int,
         model: Model
     ): String {
-        val rel = service.buscarPorId(festivalId, generoId) ?: run {
-            model.addAttribute("alerta", "Relación Festival-Género no encontrada.")
+        val rel = service.buscar(festivalId, generoId) ?: run {
+            model.addAttribute("mensajeError", "Relación Festival-Género no encontrada.")
             return "julio/errorFestival"
         }
         model.addAttribute("relacion", rel)
-        model.addAttribute("nombreFestival", rel.nombreFestival)
-        model.addAttribute("nombreGenero", rel.nombreGenero)
+        model.addAttribute("festivales", festivalService.listar())
+        model.addAttribute("generos", service.listarGenerosSelect())
         model.addAttribute("esEdicion", true)
-        return "julio/editarFestivalGenero"
+        return "julio/formFestivalGenero"
     }
 
-    @PostMapping("/crear")
+    @PostMapping("/guardar")
     fun guardar(
         @ModelAttribute relacion: FestivalGenero,
         @RequestParam(defaultValue = "false") esEdicion: Boolean,
@@ -64,36 +64,22 @@ class FestivalGeneroController(
     ): String {
         return try {
             service.guardar(relacion, esEdicion)
-            redirectAttributes.addFlashAttribute("mensaje", "Relación Festival-Género guardada correctamente.")
-            "redirect:/festivales-generos"
+            redirectAttributes.addFlashAttribute("mensajeOk", "Relación Festival-Género guardada.")
+            "redirect:/julio/festivales-generos"
         } catch (e: Exception) {
-            redirectAttributes.addFlashAttribute("alerta", e.message ?: "No se pudo guardar la relación.")
-            "redirect:/festivales-generos/nuevo"
+            redirectAttributes.addFlashAttribute("mensajeError", e.message)
+            "redirect:/julio/festivales-generos/nuevo"
         }
     }
 
-    @PostMapping("/actualizar")
-    fun actualizar(@ModelAttribute relacion: FestivalGenero, redirectAttributes: RedirectAttributes): String {
-        service.guardar(relacion, true)
-        redirectAttributes.addFlashAttribute("mensaje", "Peso de programación actualizado.")
-        return "redirect:/festivales-generos"
-    }
-
-    @PostMapping("/borrar/{festivalId}/{generoId}")
-    fun eliminarPost(
+    @GetMapping("/borrar/{festivalId}/{generoId}")
+    fun borrar(
         @PathVariable festivalId: Int,
         @PathVariable generoId: Int,
         redirectAttributes: RedirectAttributes
     ): String {
-        service.eliminar(festivalId, generoId)
-        redirectAttributes.addFlashAttribute("mensaje", "Relación Festival-Género eliminada.")
-        return "redirect:/festivales-generos"
+        service.borrar(festivalId, generoId)
+        redirectAttributes.addFlashAttribute("mensajeOk", "Relación Festival-Género eliminada.")
+        return "redirect:/julio/festivales-generos"
     }
-
-    @GetMapping("/borrar/{festivalId}/{generoId}")
-    fun eliminarGet(
-        @PathVariable festivalId: Int,
-        @PathVariable generoId: Int,
-        redirectAttributes: RedirectAttributes
-    ): String = eliminarPost(festivalId, generoId, redirectAttributes)
 }

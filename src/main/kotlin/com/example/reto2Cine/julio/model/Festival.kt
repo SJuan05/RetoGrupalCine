@@ -11,6 +11,6 @@ data class Festival(
     var mes: String = "",
     var edicion: Int = 0,
     var cartel: String = "",
-    var foto: String = "",
+    var foto: String? = "img.png",
     var dotacionAcumulada: Double = 0.0
 )

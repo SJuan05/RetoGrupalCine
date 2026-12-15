@@ -11,62 +11,72 @@ import org.springframework.stereotype.Repository
 @Repository
 class PremioRepository(private val jdbcClient: JdbcClient) {
 
-    fun findAll(): List<Premio> =
-        jdbcClient.sql("SELECT id, nombre, categoria, COALESCE(dotacion, 0.0) AS dotacion, organizador, COALESCE(foto, 'palma_oro.webp') AS foto FROM premios ORDER BY id")
-            .query { rs, _ ->
-                Premio(
-                    id = rs.getInt("id"),
-                    nombre = rs.getString("nombre") ?: "",
-                    categoria = rs.getString("categoria") ?: "",
-                    dotacion = rs.getDouble("dotacion"),
-                    organizador = rs.getString("organizador") ?: "",
-                    foto = rs.getString("foto") ?: ""
-                )
-            }.list()
+    fun leerPremios(): MutableList<Premio?> {
+        val sql = """
+            SELECT id, nombre, categoria,
+                   COALESCE(dotacion, 0.0) AS dotacion,
+                   organizador,
+                   COALESCE(foto, 'palma_oro.webp') AS foto
+            FROM premios
+            ORDER BY id
+        """.trimIndent()
 
-    fun findById(id: Int): Premio? =
-        jdbcClient.sql("SELECT id, nombre, categoria, COALESCE(dotacion, 0.0) AS dotacion, organizador, COALESCE(foto, 'palma_oro.webp') AS foto FROM premios WHERE id = :id")
+        return jdbcClient.sql(sql)
+            .query(Premio::class.java)
+            .list()
+            .toMutableList()
+    }
+
+    fun buscarPorID(id: Int): Premio? {
+        val sql = """
+            SELECT id, nombre, categoria,
+                   COALESCE(dotacion, 0.0) AS dotacion,
+                   organizador,
+                   COALESCE(foto, 'palma_oro.webp') AS foto
+            FROM premios
+            WHERE id = :id
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
             .param("id", id)
-            .query { rs, _ ->
-                Premio(
-                    id = rs.getInt("id"),
-                    nombre = rs.getString("nombre") ?: "",
-                    categoria = rs.getString("categoria") ?: "",
-                    dotacion = rs.getDouble("dotacion"),
-                    organizador = rs.getString("organizador") ?: "",
-                    foto = rs.getString("foto") ?: ""
-                )
-            }.optional().orElse(null)
+            .query(Premio::class.java)
+            .optional()
+            .orElse(null)
+    }
 
-    fun save(premio: Premio) {
-        if (premio.id != null) {
-            jdbcClient.sql("""
+    fun crear(premio: Premio): Int {
+        return if (premio.id != null) {
+            val sql = """
                 INSERT INTO premios (id, nombre, categoria, dotacion, organizador, foto)
                 VALUES (:id, :nombre, :categoria, :dotacion, :organizador, :foto)
-            """.trimIndent())
+            """.trimIndent()
+
+            jdbcClient.sql(sql)
                 .param("id", premio.id)
                 .param("nombre", premio.nombre)
                 .param("categoria", premio.categoria)
                 .param("dotacion", premio.dotacion)
                 .param("organizador", premio.organizador)
-                .param("foto", premio.foto)
+                .param("foto", premio.foto ?: "palma_oro.webp")
                 .update()
         } else {
-            jdbcClient.sql("""
+            val sql = """
                 INSERT INTO premios (nombre, categoria, dotacion, organizador, foto)
                 VALUES (:nombre, :categoria, :dotacion, :organizador, :foto)
-            """.trimIndent())
+            """.trimIndent()
+
+            jdbcClient.sql(sql)
                 .param("nombre", premio.nombre)
                 .param("categoria", premio.categoria)
                 .param("dotacion", premio.dotacion)
                 .param("organizador", premio.organizador)
-                .param("foto", premio.foto)
+                .param("foto", premio.foto ?: "palma_oro.webp")
                 .update()
         }
     }
 
-    fun update(premio: Premio) {
-        jdbcClient.sql("""
+    fun actualizar(premio: Premio): Int {
+        val sql = """
             UPDATE premios
             SET nombre = :nombre,
                 categoria = :categoria,
@@ -74,26 +84,33 @@ class PremioRepository(private val jdbcClient: JdbcClient) {
                 organizador = :organizador,
                 foto = :foto
             WHERE id = :id
-        """.trimIndent())
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
             .param("id", premio.id)
             .param("nombre", premio.nombre)
             .param("categoria", premio.categoria)
             .param("dotacion", premio.dotacion)
             .param("organizador", premio.organizador)
-            .param("foto", premio.foto)
+            .param("foto", premio.foto ?: "palma_oro.webp")
             .update()
     }
 
-    fun deleteById(id: Int) {
+    fun borrarPorId(id: Int): Int {
         jdbcClient.sql("PRAGMA foreign_keys = ON").update()
         jdbcClient.sql("DELETE FROM festivales_premios WHERE id_premio = :id").param("id", id).update()
-        jdbcClient.sql("DELETE FROM premios WHERE id = :id").param("id", id).update()
+
+        val sql = "DELETE FROM premios WHERE id = :id"
+        return jdbcClient.sql(sql)
+            .param("id", id)
+            .update()
     }
 
-    fun deleteAllClean() {
+    fun borrarTodoLimpio(): Int {
         jdbcClient.sql("PRAGMA foreign_keys = ON").update()
         jdbcClient.sql("DELETE FROM festivales_premios").update()
-        jdbcClient.sql("DELETE FROM premios").update()
+        val filas = jdbcClient.sql("DELETE FROM premios").update()
         jdbcClient.sql("DELETE FROM sqlite_sequence WHERE name = 'premios'").update()
+        return filas
     }
 }
