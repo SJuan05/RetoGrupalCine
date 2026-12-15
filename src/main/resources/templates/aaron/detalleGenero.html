@@ -13,24 +13,24 @@ Películas, Géneros, Películas-Géneros, Películas-Personajes
 </head>
 <body class="cine-theme d-flex align-items-center justify-content-center min-vh-100 py-5">
 <div class="container">
-    <div class="card cine-card p-4 mx-auto" style="max-width: 800px;">
+    <div class="card cine-card cyan-accent p-4 mx-auto" style="max-width: 800px;">
         <div class="row g-4 align-items-center">
             <div class="col-md-5 text-center">
                 <img th:src="@{'/fotos/' + ${genero.foto}}" alt="Imagen del género"
-                     class="img-fluid rounded border border-warning shadow-lg" style="max-height: 380px; object-fit: cover;">
+                     class="img-fluid rounded border border-cyan shadow-lg" style="max-height: 380px; object-fit: cover;">
             </div>
             <div class="col-md-7">
-                <span class="badge badge-lumiere mb-3" th:text="'Género #' + ${genero.id}">ID</span>
-                <h1 class="display-6 theatrical-title fw-bold mb-3" th:text="${genero.nombre}">Nombre del Género</h1>
+                <span class="badge badge-cyan mb-3" th:text="'Género #' + ${genero.id}">ID</span>
+                <h1 class="display-6 theatrical-title-cyan fw-bold mb-3" th:text="${genero.nombre}">Nombre del Género</h1>
 
                 <div class="mb-4 text-secondary">
                     <p class="mb-2 fs-6"><strong class="text-white">Descripción:</strong> <span th:text="${genero.descripcion}">Descripción</span></p>
-                    <p class="mb-2 fs-6"><strong class="text-white">Popularidad:</strong> <span class="badge badge-lumiere fs-6" th:text="${genero.popularidad} + '%'">90%</span></p>
+                    <p class="mb-2 fs-6"><strong class="text-white">Popularidad:</strong> <span class="badge badge-cyan fs-6" th:text="${genero.popularidad} + '%'">90%</span></p>
                 </div>
 
                 <div class="d-flex gap-3 pt-3 border-top border-secondary">
-                    <a th:href="@{/aaron/generos}" class="btn btn-theatrical">Volver a Géneros</a>
-                    <a th:href="@{/aaron}" class="btn btn-theatrical">Volver al Panel</a>
+                    <a th:href="@{/aaron/generos}" class="btn btn-theatrical btn-theatrical-cyan">Volver a Géneros</a>
+                    <a th:href="@{/aaron}" class="btn btn-theatrical btn-theatrical-cyan">Volver al Panel</a>
                 </div>
             </div>
         </div>
